@@ -142,10 +142,45 @@
           </div>
         </div>
       </section>
+
+      <section class="card notes-card" data-card="notes">
+        <div class="card-head">
+          <h2>Notizen</h2>
+          <span class="tiny muted" id="notes-state">gespeichert</span>
+        </div>
+        <textarea class="notes" id="notes-text" placeholder="Notiz …" spellcheck="false"></textarea>
+      </section>
+
+      <section class="card count-card" data-card="countdown">
+        <div class="card-head">
+          <h2>Countdown</h2>
+          <span class="badge" id="cd-state"><span class="dot"></span><span id="cd-state-text">bereit</span></span>
+        </div>
+        <b class="count-time" id="cd-time">05:00</b>
+        <div class="count-row">
+          <input class="count-input" id="cd-min" type="number" min="1" max="180" value="5" aria-label="Minuten">
+          <span class="tiny muted">Min</span>
+          <button class="link" id="cd-start">Start</button>
+          <button class="link" id="cd-reset">Zurueck</button>
+        </div>
+      </section>
+
+      <section class="card cal-card" data-card="calendar">
+        <div class="card-head">
+          <h2>Kalender</h2>
+          <span class="tiny muted" id="cal-month"></span>
+        </div>
+        <div class="cal" id="cal"></div>
+      </section>
+
+      <section class="card world-card" data-card="worldclock">
+        <div class="card-head"><h2>Weltzeit</h2></div>
+        <div class="world" id="world"></div>
+      </section>
     </main>
 
     <footer class="foot">
-      <span>Aegis 0.5.0</span>
+      <span>Aegis 0.6.0</span>
       <span id="foot-state">lokal · ohne Werbung</span>
     </footer>
   </div>
@@ -211,6 +246,23 @@
         <button class="btn" id="open-settings">Alle Einstellungen</button>
       </div>
     </section>
+  </aside>
+
+  <button class="lib-btn" id="lib-open" title="Widgets hinzufügen" aria-label="Widget-Bibliothek">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"></path>
+    </svg>
+  </button>
+
+  <aside class="library" id="library" aria-label="Widget-Bibliothek" aria-hidden="true">
+    <div class="lib-head">
+      <h2>Widgets</h2>
+      <button class="glass-btn" id="lib-close" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <p class="tiny muted">Hinzufügen oder entfernen. Alles bleibt lokal.</p>
+    <div class="lib-list" id="lib-list"></div>
   </aside>
 
   <input type="file" id="file-image" accept="image/*" hidden>

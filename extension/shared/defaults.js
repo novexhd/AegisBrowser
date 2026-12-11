@@ -1,27 +1,47 @@
 /* Aegis – Standardwerte und kleine Helfer.
    Diese Datei wird vom Hintergrund und von allen Seiten geladen. */
 
-var AEGIS_VERSION = "0.5.0";
+var AEGIS_VERSION = "0.6.0";
 
-/* Raster der Startseite: 12 Spalten, 9 Zeilen. */
+/* Raster der Startseite: 12 Spalten. Die Zeilen wachsen bei Bedarf. */
 var AEGIS_GRID = { cols: 12, rows: 9 };
 
-/* Karten der Startseite und ihre erste Anordnung. */
-var AEGIS_CARDS = ["clock", "status", "spotify", "search", "quick", "apps"];
+/* Alle Widgets, die Aegis kennt. Die Bibliothek zeigt diese Liste. */
+var AEGIS_WIDGETS = [
+  { id: "clock", name: "Uhr & Datum", text: "Uhrzeit, Wochentag und Datum.", w: 4, h: 2 },
+  { id: "search", name: "Suche", text: "Suchfeld mit Adresszeile.", w: 8, h: 1 },
+  { id: "status", name: "Systemstatus", text: "CPU, RAM, Temperatur, Speicher und Netzwerk deines Servers.", w: 4, h: 5 },
+  { id: "apps", name: "Apps", text: "Deine Kacheln mit den echten Symbolen.", w: 8, h: 2 },
+  { id: "spotify", name: "Spotify", text: "Was gerade läuft, mit Play und Weiter.", w: 4, h: 2 },
+  { id: "quick", name: "Schnellstart", text: "Vier Dienste als kleine Knöpfe.", w: 8, h: 1 },
+  { id: "notes", name: "Notizen", text: "Ein Zettel, der lokal gespeichert bleibt.", w: 4, h: 3 },
+  { id: "countdown", name: "Countdown", text: "Minuten einstellen und herunterzählen lassen.", w: 3, h: 2 },
+  { id: "calendar", name: "Kalender", text: "Der laufende Monat, heute markiert.", w: 4, h: 4 },
+  { id: "worldclock", name: "Weltzeit", text: "Berlin, New York und Tokio auf einen Blick.", w: 3, h: 2 }
+];
+
+/* Diese Widgets sind beim ersten Start da. */
+var AEGIS_WIDGETS_DEFAULT = ["clock", "search", "status", "apps", "spotify"];
+
+var AEGIS_CARDS = AEGIS_WIDGETS.map((w) => w.id);
 
 /* Kleinste Größe je Karte: Breite und Höhe in Feldern. */
 var AEGIS_MIN = {
-  clock: { w: 2, h: 2 },
-  status: { w: 2, h: 3 },
-  spotify: { w: 2, h: 2 },
+  clock: { w: 2, h: 1 },
+  status: { w: 2, h: 2 },
+  spotify: { w: 2, h: 1 },
   search: { w: 2, h: 1 },
   quick: { w: 2, h: 1 },
-  apps: { w: 2, h: 2 }
+  apps: { w: 2, h: 1 },
+  notes: { w: 2, h: 2 },
+  countdown: { w: 2, h: 1 },
+  calendar: { w: 2, h: 2 },
+  worldclock: { w: 2, h: 1 }
 };
 
 /* Alle Einstellungen liegen in einem Objekt im lokalen Speicher. */
 var AEGIS_DEFAULT = {
-  schema: 3,
+  schema: 4,
   apps: [
     { id: "chatgpt",   name: "ChatGPT",   url: "https://chatgpt.com/",      color: "#10a37f", letter: "C", icon: "../assets/apps/chatgpt.png" },
     { id: "claude",    name: "Claude",    url: "https://claude.ai/",         color: "#d97757", letter: "C", icon: "../assets/apps/anthropic.svg" },
@@ -44,14 +64,21 @@ var AEGIS_DEFAULT = {
     { app: "casaos" }
   ],
   background: { type: "image", image: "../assets/wallpaper.jpg", video: "", dim: 34 },
-  /* Karten im Raster: Spalte, Zeile, Breite, Höhe. */
+  /* Welche Widgets sind auf der Startseite? */
+  widgets: ["clock", "search", "status", "apps", "spotify"],
+  notes: "",
+  /* Position der Widgets im Raster. Gilt auch für entfernte Widgets. */
   layout: {
     clock: { col: 1, row: 1, w: 4, h: 2 },
     status: { col: 1, row: 3, w: 4, h: 5 },
     spotify: { col: 1, row: 8, w: 4, h: 2 },
     search: { col: 5, row: 1, w: 8, h: 1 },
     quick: { col: 5, row: 2, w: 8, h: 1 },
-    apps: { col: 5, row: 3, w: 8, h: 2 }
+    apps: { col: 5, row: 2, w: 8, h: 4 },
+    notes: { col: 5, row: 6, w: 4, h: 3 },
+    countdown: { col: 9, row: 6, w: 3, h: 2 },
+    calendar: { col: 1, row: 7, w: 4, h: 4 },
+    worldclock: { col: 9, row: 8, w: 3, h: 2 }
   },
   server: { url: "", user: "", pass: "", intervalSec: 10 },
   media: { hideSpotify: true },
@@ -100,7 +127,17 @@ var AegisUtil = {
       merged.media = base.media;
       merged.appearance = base.appearance;
       merged.layout = base.layout;
+      merged.widgets = base.widgets;
+      merged.notes = "";
     }
+
+    /* Widgets: nur bekannte Namen, höchstens einmal. */
+    if (!Array.isArray(merged.widgets)) merged.widgets = base.widgets.slice();
+    merged.widgets = merged.widgets.filter(
+      (id, index) => typeof id === "string" && AEGIS_CARDS.includes(id) && merged.widgets.indexOf(id) === index
+    );
+
+    if (typeof merged.notes !== "string") merged.notes = "";
     merged.schema = AEGIS_DEFAULT.schema;
 
     /* Dienste: nur Einträge mit id und http(s)-Adresse. */

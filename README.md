@@ -13,18 +13,20 @@
 
 ## Status
 
-**Version 0.5.0.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
+**Version 0.6.0.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
 (Firefox Developer Edition 163) getestet. Die Erweiterung ist dauerhaft aktiv,
 auch ohne Signatur und ohne `about:debugging`.
 
-Was Aegis 0.5.0 mitbringt:
+Was Aegis 0.6.0 mitbringt:
 
 - eigener Browserlauf unter `%LOCALAPPDATA%\Aegis\browser` – der normale Firefox
   und sein Profil bleiben unangetastet
 - neue Startseite im CasaOS-Glas: Hintergrundbild, Uhr, Ringe für CPU und RAM,
   Suche und kompakte Kacheln mit den echten App-Symbolen
-- Raster: Suche, Uhr, Systemstatus, Apps und Spotify lassen sich im Bearbeitungsmodus
-  auf ein Feld ziehen. Kleine Felder zeigen, wohin die Karte passt
+- Raster: jedes Widget lässt sich im Bearbeitungsmodus auf ein Feld ziehen.
+  Kleine Felder zeigen, wohin es passt; belegte Felder nimmt niemand ein
+- Widget-Bibliothek über den Knopf unten rechts: Widgets hinzufügen und entfernen,
+  zum Beispiel Notizen, Countdown, Kalender und Weltzeit
 - Kacheln im Bearbeitungsmodus verschieben und ausblenden
 - schwebende Seitenleiste: Apps öffnen sich im Panel, nicht in einem Tab.
   Der Knopf sitzt links in der Leiste, die Breite zieht man am rechten Rand
@@ -89,9 +91,17 @@ Oben rechts auf **Bearbeiten** klicken. Das Raster wird sichtbar: kleine Felder
 zeigen, wohin eine Karte passt. Eine Karte greifen und auf ein Feld ziehen; sie
 rastet dort ein. Frei schweben geht nicht, damit nichts überlappt.
 
-Unten rechts an jeder Karte sitzt ein kleiner Griff. Daran ziehen macht die Karte
-größer oder kleiner; auch das rastet auf Felder ein. Jede Karte hat eine kleinste
-Größe, damit der Inhalt lesbar bleibt.
+Unten rechts an jedem Widget sitzt ein Eckgriff. Daran ziehen ändert Breite und
+Höhe. Unten an der Kante sitzt ein zweiter Griff; der ändert nur die Höhe.
+Beides rastet auf Felder ein und hält die kleinste Größe ein. Belegte Felder
+lässt Aegis nicht überdecken.
+
+### Widgets hinzufügen und entfernen
+
+Unten rechts der runde Knopf mit dem Plus öffnet die Widget-Liste. Dort steht zu
+jedem Widget ein kurzer Text und ein Knopf **Hinzufügen** oder **Entfernen**.
+Neue Widgets legt Aegis auf das erste freie Feld. Die Schnellstart-Leiste ist
+standardmäßig aus, weil die Apps schon als Kacheln da sind.
 Kacheln in der App-Karte lassen sich genauso umsortieren und mit dem ✕ ausblenden.
 **Fertig** beendet den Modus. Zurück zur ersten Anordnung: Einstellungen →
 Anordnung → **Standard-Anordnung**.
@@ -208,7 +218,7 @@ extension/
 öffnen (`shared/demo.js` füllt Beispieldaten ein). Nur für die Optik, nicht für echte Tests.
 
 **XPI bauen:** `powershell -ExecutionPolicy Bypass -File scripts\build-xpi.ps1`
-Die Datei landet in `dist\aegis-0.5.0.xpi`.
+Die Datei landet in `dist\aegis-0.6.0.xpi`.
 
 **Icons neu bauen:** `node scripts/make-icons.mjs`
 

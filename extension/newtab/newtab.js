@@ -234,6 +234,200 @@
 
   $("#open-settings").addEventListener("click", () => browser.runtime.openOptionsPage());
 
+  /* ---------- Widget-Bibliothek ---------- */
+
+  function renderLibrary() {
+    const list = $("#lib-list");
+    if (!list) return;
+    list.textContent = "";
+    const on = Array.isArray(settings.widgets) ? settings.widgets : [];
+
+    for (const widget of AEGIS_WIDGETS) {
+      const used = on.includes(widget.id);
+
+      const item = document.createElement("div");
+      item.className = "lib-item" + (used ? " on" : "");
+
+      const text = document.createElement("div");
+      const title = document.createElement("b");
+      title.textContent = widget.name;
+      const desc = document.createElement("p");
+      desc.textContent = widget.text;
+      text.append(title, desc);
+
+      const button = document.createElement("button");
+      button.className = "btn" + (used ? " ghost" : "");
+      button.textContent = used ? "Entfernen" : "Hinzufügen";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          const next = used ? await AegisBoard.remove(widget.id) : await AegisBoard.add(widget.id);
+          if (next) settings = next;
+        } finally {
+          button.disabled = false;
+          renderLibrary();
+        }
+      });
+
+      item.append(text, button);
+      list.appendChild(item);
+    }
+  }
+
+  function setLibrary(open) {
+    const panel = $("#library");
+    panel.classList.toggle("open", open);
+    panel.setAttribute("aria-hidden", open ? "false" : "true");
+    if (open) renderLibrary();
+  }
+
+  $("#lib-open").addEventListener("click", (event) => {
+    event.stopPropagation();
+    setLibrary(!$("#library").classList.contains("open"));
+  });
+  $("#lib-close").addEventListener("click", () => setLibrary(false));
+  document.addEventListener("click", (event) => {
+    const panel = $("#library");
+    if (!panel.classList.contains("open")) return;
+    if (panel.contains(event.target) || event.target.closest("#lib-open")) return;
+    setLibrary(false);
+  });
+
+  /* ---------- Notizen ---------- */
+
+  let notesTimer = null;
+
+  function startNotes() {
+    const area = $("#notes-text");
+    area.value = settings.notes || "";
+    area.addEventListener("input", () => {
+      $("#notes-state").textContent = "wird gespeichert …";
+      clearTimeout(notesTimer);
+      notesTimer = setTimeout(async () => {
+        settings = await AegisPrefs.set({ notes: area.value });
+        $("#notes-state").textContent = "gespeichert";
+      }, 500);
+    });
+  }
+
+  /* ---------- Countdown ---------- */
+
+  let cdLeft = 300;
+  let cdTimer = null;
+
+  function paintCountdown() {
+    const minutes = Math.floor(cdLeft / 60);
+    const seconds = cdLeft % 60;
+    $("#cd-time").textContent =
+      String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    const running = cdTimer !== null;
+    $("#cd-state-text").textContent = cdLeft === 0 ? "fertig" : running ? "läuft" : "bereit";
+    $("#cd-state").className = "badge " + (cdLeft === 0 ? "warn" : running ? "ok" : "");
+    $("#cd-start").textContent = running ? "Pause" : "Start";
+  }
+
+  function stopCountdown() {
+    clearInterval(cdTimer);
+    cdTimer = null;
+  }
+
+  $("#cd-start").addEventListener("click", () => {
+    if (cdTimer !== null) {
+      stopCountdown();
+      paintCountdown();
+      return;
+    }
+    if (cdLeft <= 0) return;
+    cdTimer = setInterval(() => {
+      cdLeft -= 1;
+      if (cdLeft <= 0) {
+        cdLeft = 0;
+        stopCountdown();
+      }
+      paintCountdown();
+    }, 1000);
+    paintCountdown();
+  });
+
+  $("#cd-reset").addEventListener("click", () => {
+    stopCountdown();
+    cdLeft = Math.max(1, Math.min(180, Number($("#cd-min").value) || 5)) * 60;
+    paintCountdown();
+  });
+
+  $("#cd-min").addEventListener("change", () => {
+    if (cdTimer !== null) return;
+    cdLeft = Math.max(1, Math.min(180, Number($("#cd-min").value) || 5)) * 60;
+    paintCountdown();
+  });
+
+  /* ---------- Kalender ---------- */
+
+  function paintCalendar() {
+    const box = $("#cal");
+    const now = new Date();
+    box.textContent = "";
+
+    $("#cal-month").textContent = now.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+
+    for (const label of ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]) {
+      const cell = document.createElement("span");
+      cell.className = "wd";
+      cell.textContent = label;
+      box.appendChild(cell);
+    }
+
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const first = new Date(year, month, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const days = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < offset; i++) {
+      const blank = document.createElement("span");
+      blank.className = "day blank";
+      box.appendChild(blank);
+    }
+    for (let day = 1; day <= days; day++) {
+      const cell = document.createElement("span");
+      cell.className = "day" + (day === now.getDate() ? " today" : "");
+      cell.textContent = String(day);
+      box.appendChild(cell);
+    }
+  }
+
+  /* ---------- Weltzeit ---------- */
+
+  const CITIES = [
+    { name: "Berlin", zone: "Europe/Berlin" },
+    { name: "New York", zone: "America/New_York" },
+    { name: "Tokio", zone: "Asia/Tokyo" }
+  ];
+
+  function paintWorld() {
+    const box = $("#world");
+    if (!box) return;
+    box.textContent = "";
+    for (const city of CITIES) {
+      const row = document.createElement("div");
+      row.className = "rowz";
+      const name = document.createElement("span");
+      name.className = "city";
+      name.textContent = city.name;
+      const time = document.createElement("span");
+      time.className = "time";
+      try {
+        time.textContent = new Date().toLocaleTimeString("de-DE", {
+          hour: "2-digit", minute: "2-digit", timeZone: city.zone
+        });
+      } catch (e) {
+        time.textContent = "–";
+      }
+      row.append(name, time);
+      box.appendChild(row);
+    }
+  }
+
   /* ---------- Start ---------- */
 
   (async () => {
@@ -256,6 +450,12 @@
 
     await AegisBoard.init(settings);
     await AegisTiles.init();
+    step("Bibliothek", renderLibrary);
+    step("Notizen", startNotes);
+    step("Countdown", paintCountdown);
+    step("Kalender", paintCalendar);
+    step("Weltzeit", paintWorld);
+    setInterval(() => { tick(); paintWorld(); paintCalendar(); }, 30000);
     AegisMediaWidget.start();
     AegisServerWidget.start();
 

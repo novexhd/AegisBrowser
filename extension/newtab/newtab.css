@@ -750,6 +750,184 @@ body { overflow-x: hidden; color: var(--ink); }
 }
 .row-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
 
+/* ---------- Widgets aus- und einblenden ---------- */
+
+.card[hidden], .card.off { display: none !important; }
+
+/* Höhe ziehen: Griff an der Unterkante. */
+.card-grip-h {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  z-index: 3;
+  width: 54px;
+  height: 10px;
+  margin-left: -27px;
+  border-radius: 999px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.board.edit .card-grip-h {
+  display: block;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 1px, transparent 1px 5px),
+    rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.board.edit .card-grip-h:hover {
+  background-color: rgba(142, 201, 255, 0.3);
+  border-color: rgba(142, 201, 255, 0.8);
+}
+
+/* ---------- Notizen ---------- */
+
+.notes-card { gap: 8px; }
+.notes {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  resize: none;
+  border: 0;
+  border-radius: 14px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  scrollbar-width: thin;
+}
+.notes:focus { outline: none; box-shadow: inset 0 0 0 1px rgba(142, 201, 255, 0.5); }
+.notes::placeholder { color: rgba(238, 242, 251, 0.35); }
+
+/* ---------- Countdown ---------- */
+
+.count-card { gap: 4px; justify-content: center; }
+.count-time {
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.count-card.done .count-time { color: #fbbf24; }
+.count-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.count-input {
+  width: 46px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+}
+.count-input:focus { outline: none; border-color: rgba(142, 201, 255, 0.6); }
+
+/* ---------- Kalender ---------- */
+
+.cal-card { gap: 6px; }
+.cal { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; align-content: start; }
+.cal .wd {
+  font-size: 8px;
+  text-align: center;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding-bottom: 2px;
+}
+.cal .day {
+  display: grid;
+  place-items: center;
+  min-height: 17px;
+  border-radius: 6px;
+  font-size: 10px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cal .day.blank { visibility: hidden; }
+.cal .day.today {
+  color: #0b1120;
+  font-weight: 700;
+  background: linear-gradient(160deg, var(--accent), var(--accent-2));
+}
+
+/* ---------- Weltzeit ---------- */
+
+.world-card { gap: 2px; justify-content: center; }
+.world { display: grid; gap: 4px; }
+.world .rowz { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.world .city { font-size: 10px; color: var(--ink-muted); }
+.world .time { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Widget-Bibliothek ---------- */
+
+.lib-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-line-hi);
+  background-color: rgba(24, 26, 48, 0.5);
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 16px 34px rgba(4, 6, 18, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(20px) saturate(160%);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.lib-btn:hover { transform: translateY(-2px); background-color: rgba(142, 201, 255, 0.3); }
+
+.library {
+  position: fixed;
+  right: 22px;
+  bottom: 78px;
+  z-index: 7;
+  width: min(330px, 92vw);
+  max-height: min(520px, 72vh);
+  overflow-y: auto;
+  padding: 16px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  border-radius: 22px;
+  border: 1px solid var(--glass-line);
+  background: rgba(16, 18, 36, 0.92);
+  box-shadow: 0 26px 60px rgba(2, 4, 14, 0.6);
+  backdrop-filter: blur(30px) saturate(160%);
+  transform: translateY(12px) scale(0.98);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.library.open { opacity: 1; transform: none; pointer-events: auto; }
+.lib-head { display: flex; align-items: center; justify-content: space-between; }
+.lib-head h2 { font-size: 13px; font-weight: 600; }
+.lib-list { display: grid; gap: 7px; }
+.lib-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+.lib-item b { font-size: 11.5px; font-weight: 600; }
+.lib-item p { font-size: 10px; color: var(--ink-muted); line-height: 1.35; margin-top: 2px; }
+.lib-item .btn { height: 26px; padding: 0 12px; font-size: 10.5px; }
+.lib-item.on .btn { color: var(--ink-muted); }
+
 /* ---------- Schmal ---------- */
 
 @media (max-height: 820px) {
