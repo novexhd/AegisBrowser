@@ -88,6 +88,10 @@ und es startet das normale Firefox-Profil.
 Oben rechts auf **Bearbeiten** klicken. Das Raster wird sichtbar: kleine Felder
 zeigen, wohin eine Karte passt. Eine Karte greifen und auf ein Feld ziehen; sie
 rastet dort ein. Frei schweben geht nicht, damit nichts überlappt.
+
+Unten rechts an jeder Karte sitzt ein kleiner Griff. Daran ziehen macht die Karte
+größer oder kleiner; auch das rastet auf Felder ein. Jede Karte hat eine kleinste
+Größe, damit der Inhalt lesbar bleibt.
 Kacheln in der App-Karte lassen sich genauso umsortieren und mit dem ✕ ausblenden.
 **Fertig** beendet den Modus. Zurück zur ersten Anordnung: Einstellungen →
 Anordnung → **Standard-Anordnung**.

@@ -1,11 +1,14 @@
 /* Aegis – Raster der Startseite.
    Alle Karten sitzen in einem Raster aus 12 Spalten und 9 Zeilen. Im
    Bearbeitungsmodus greift man eine Karte und zieht sie auf ein Feld.
-   Frei schweben geht nicht: die Karte rastet immer auf ein Feld ein. */
+   Mit dem Griff unten rechts zieht man sie groesser oder kleiner.
+   Frei schweben geht nicht: die Karte rastet immer auf Felder ein. */
 
 var AegisBoard = (() => {
   const COLS = 12;
   const ROWS = 9;
+
+  const MIN = AEGIS_MIN;
 
   const board = document.getElementById("board");
   const guides = document.getElementById("guides");
@@ -84,6 +87,7 @@ var AegisBoard = (() => {
 
   function start(event, el) {
     if (!editing || event.button !== 0) return;
+    if (event.target.closest(".card-grip")) return;
     if (event.target.closest(".remove")) return;
 
     const id = el.dataset.card;
@@ -107,6 +111,10 @@ var AegisBoard = (() => {
 
   function move(event) {
     if (!drag) return;
+    if (drag.mode === "resize") {
+      resizeTo(event);
+      return;
+    }
     const m = metrics();
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
@@ -136,11 +144,61 @@ var AegisBoard = (() => {
     el.style.transform = "";
     markCells(null);
 
-    if (moved && (base.col !== target.col || base.row !== target.row)) {
+    const changed = moved && (
+      base.col !== target.col || base.row !== target.row ||
+      base.w !== target.w || base.h !== target.h
+    );
+    if (changed) {
       layout = { ...layout, [id]: target };
       apply();
       await AegisPrefs.set({ layout });
     }
+  }
+
+  /* ---------- Groesse ziehen ---------- */
+
+  function startResize(event, el) {
+    if (!editing || event.button !== 0) return;
+    const id = el.dataset.card;
+    const base = layout[id] || AEGIS_DEFAULT.layout[id];
+    if (!base) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    drag = {
+      el,
+      id,
+      mode: "resize",
+      x: event.clientX,
+      y: event.clientY,
+      base: { ...base },
+      target: { ...base },
+      moved: false
+    };
+    el.classList.add("lifting", "resizing");
+    try { el.setPointerCapture(event.pointerId); } catch (e) { /* Kein echter Zeiger. */ }
+    markCells(drag.target);
+  }
+
+  function resizeTo(event) {
+    const m = metrics();
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+    drag.moved = true;
+
+    const min = MIN[drag.id] || { w: 2, h: 1 };
+    const maxW = COLS - drag.base.col + 1;
+    const maxH = ROWS - drag.base.row + 1;
+    const w = clamp(drag.base.w + Math.round(dx / (m.cellW + m.gapX)), min.w, maxW);
+    const h = clamp(drag.base.h + Math.round(dy / (m.cellH + m.gapY)), min.h, maxH);
+
+    if (w === drag.target.w && h === drag.target.h) return;
+    drag.target = { ...drag.base, w, h };
+    drag.el.style.gridColumn = drag.target.col + " / span " + w;
+    drag.el.style.gridRow = drag.target.row + " / span " + h;
+    markCells(drag.target);
   }
 
   /* ---------- Modus ---------- */
@@ -154,6 +212,10 @@ var AegisBoard = (() => {
     } else {
       drag = null;
       markCells(null);
+      for (const el of cards()) {
+        el.classList.remove("lifting", "resizing");
+        el.style.transform = "";
+      }
     }
   }
 
@@ -170,6 +232,12 @@ var AegisBoard = (() => {
 
     for (const el of cards()) {
       el.addEventListener("pointerdown", (event) => start(event, el));
+
+      const grip = document.createElement("span");
+      grip.className = "card-grip";
+      grip.title = "Groesse ziehen";
+      grip.addEventListener("pointerdown", (event) => startResize(event, el));
+      el.appendChild(grip);
     }
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", end);

@@ -9,6 +9,16 @@ var AEGIS_GRID = { cols: 12, rows: 9 };
 /* Karten der Startseite und ihre erste Anordnung. */
 var AEGIS_CARDS = ["clock", "status", "spotify", "search", "quick", "apps"];
 
+/* Kleinste Größe je Karte: Breite und Höhe in Feldern. */
+var AEGIS_MIN = {
+  clock: { w: 2, h: 2 },
+  status: { w: 2, h: 3 },
+  spotify: { w: 2, h: 2 },
+  search: { w: 2, h: 1 },
+  quick: { w: 2, h: 1 },
+  apps: { w: 2, h: 2 }
+};
+
 /* Alle Einstellungen liegen in einem Objekt im lokalen Speicher. */
 var AEGIS_DEFAULT = {
   schema: 3,
@@ -134,8 +144,9 @@ var AegisUtil = {
         const value = Math.round(Number(item[name]));
         return Number.isFinite(value) ? Math.min(Math.max(value, min), max) : def;
       };
-      const w = num("w", 2, AEGIS_GRID.cols, fallback.w);
-      const h = num("h", 1, AEGIS_GRID.rows, fallback.h);
+      const min = AEGIS_MIN[id] || { w: 2, h: 1 };
+      const w = num("w", min.w, AEGIS_GRID.cols, fallback.w);
+      const h = num("h", min.h, AEGIS_GRID.rows, fallback.h);
       merged.layout[id] = {
         col: num("col", 1, AEGIS_GRID.cols - w + 1, fallback.col),
         row: num("row", 1, AEGIS_GRID.rows - h + 1, fallback.row),

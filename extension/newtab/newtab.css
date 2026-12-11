@@ -654,6 +654,33 @@ body { overflow-x: hidden; color: var(--ink); }
 .board.edit .card .link,
 .board.edit .card .chip { pointer-events: none; }
 
+/* Griff unten rechts: Groesse ziehen. */
+.card-grip {
+  display: none;
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.board.edit .card-grip {
+  display: block;
+  background-color: rgba(255, 255, 255, 0.1);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0 1.5px, transparent 1.5px 100%);
+  background-size: 5px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.board.edit .card-grip:hover {
+  background-color: rgba(142, 201, 255, 0.28);
+  border-color: rgba(142, 201, 255, 0.8);
+}
+.card.resizing { transition: none; }
+
 .card.lifting {
   z-index: 40;
   cursor: grabbing;
