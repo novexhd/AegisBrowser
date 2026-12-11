@@ -1,13 +1,14 @@
 # Test-Checkliste Windows
 
-Diese Liste ist für dich. Ich konnte nichts davon ausführen: kein Windows, kein Firefox.
+Diese Liste ist für dich. Die Installations- und Deinstallationsskripte wurden auf Windows
+mit Firefox 162 geprüft. Alles andere ist für deinen Test.
 Hake ab, was funktioniert. Notiere bei Fehlern die Firefox-Version und was du gesehen hast.
 
 **Vorbereitung**
 
-- [ ] Firefox ist geschlossen.
-- [ ] `scripts\build-xpi.ps1` gelaufen, `dist\aegis-0.1.0.xpi` existiert.
-- [ ] `scripts\install.ps1` gelaufen, Desktop-Verknüpfung „Aegis“ existiert.
+- [ ] Der komplette Ordner liegt auf dem PC.
+- [ ] `Install.bat` ausgeführt, Desktop-Verknüpfung „Aegis“ existiert.
+- [ ] Erweiterung dauerhaft geladen (signiert) oder für diese Sitzung über `about:debugging`.
 - [ ] Dein normales Firefox-Profil ist unverändert (Start über das alte Symbol prüft das).
 
 ---
@@ -120,13 +121,26 @@ Voraussetzung: `docs/SERVER.md` ist erledigt.
 
 ---
 
+## 11. Installation, Update, Entfernen
+
+- [ ] `Install.bat` findet Firefox automatisch und zeigt die Version.
+- [ ] Profil liegt unter `%LOCALAPPDATA%\Aegis\profile`.
+- [ ] `Install.bat` erneut ausführen: Version bleibt, Profil und Layout bleiben.
+  *Erwartet:* Vorher entsteht ein ZIP in `%USERPROFILE%\Aegis-Backups`.
+- [ ] Firewall oder Virenscanner meldet nichts Unerwartetes.
+- [ ] `Uninstall.bat`: Profil und Desktop-Verknüpfung sind weg.
+- [ ] Normales Firefox startet danach normal.
+- [ ] `Install.bat` nach dem Entfernen installiert wieder sauber.
+
+---
+
 ## Wenn etwas bricht
 
 | Symptom | Erster Versuch |
 |---|---|
 | Oberfläche kaputt, nichts lesbar | `chrome\userChrome.css` umbenennen, Firefox neu starten |
 | Seitenleiste verdeckt die Seite dauerhaft | `aegis.sidebar.overlay` = `false` |
-| Erweiterung nach Neustart weg | unsigniert: signieren oder Developer Edition |
+| Erweiterung nach Neustart weg | unsigniert: [SIGNIEREN.md](SIGNIEREN.md) oder Developer Edition |
 | Spotify-Steuerung ohne Wirkung | Spotify-Tab anzeigen, Seite neu laden, dann testen |
 | Widget dauerhaft offline | `curl -u user:pass http://server:61208/api/4/version` |
 

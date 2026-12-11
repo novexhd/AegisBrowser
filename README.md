@@ -14,7 +14,8 @@
 ## Status
 
 **Testversion 0.1.0.** Das ist ein Gerüst mit vollständiger Grundfunktion.
-Es wurde **nicht auf Windows getestet** – diese Umgebung hat kein Windows und kein Firefox.
+Die Installations- und Deinstallationsskripte wurden auf diesem Windows-PC mit Firefox 162
+ausgeführt. Die Erweiterung selbst wurde noch nicht in Firefox geladen.
 Die Checklisten in `docs/` sind für deinen Test gedacht.
 
 Was hier gebaut ist:
@@ -26,7 +27,7 @@ Was hier gebaut ist:
 - Gaming-Modus: Tabs entladen, Videos und Animationen anhalten
 - Einstellungsseite mit Server-Test, Sicherung und Wiederherstellung
 - Glances-Konfiguration für CasaOS (API 4, Docker)
-- Installations-, Sicherungs- und Build-Skripte für Windows
+- Installations-, Deinstallations-, Sicherungs- und Build-Skripte für Windows
 
 ---
 
@@ -40,6 +41,8 @@ Was hier gebaut ist:
 2. **Firefox Release nimmt unsignierte Erweiterungen nur vorübergehend an.** Dauerhaft
    braucht es eine Signatur über addons.mozilla.org (Kanal „unlisted“, kostenlos) oder
    Firefox Developer Edition mit `xpinstall.signatures.required = false`.
+   Anleitung: [docs/SIGNIEREN.md](docs/SIGNIEREN.md). Der Installer erkennt eine signierte
+   XPI automatisch.
 3. **Der versteckte Spotify-Tab erscheint in Firefox Sync** auf dem iPhone als normaler Tab.
    Firefox filtert nur nach Schema, nicht nach Adresse. Ein Panel ohne Tab löst das
    (Schritt 1c), ist aber noch nicht gebaut.
@@ -57,7 +60,7 @@ Was hier gebaut ist:
 | `profile/` | Vorlage für das Aegis-Profil: `userChrome.css`, `userContent.css`, `user.js` |
 | `extension/` | Die WebExtension: Seitenleiste, neuer Tab, Einstellungen, Inhalts-Skripte |
 | `assets/` | Logo (SVG), Icons (PNG, ICO) |
-| `scripts/` | PowerShell: installieren, sichern, XPI bauen |
+| `scripts/` | PowerShell: installieren, deinstallieren, sichern, XPI bauen |
 | `config/glances/` | Docker-Compose und Konfiguration für den Server |
 | `docs/` | Test-Checklisten, Risiken, Server-Anleitung, optionaler Schritt 1c |
 
@@ -69,29 +72,30 @@ Drei Schichten, klar getrennt:
 
 ---
 
-## Schnellstart (Windows)
+## Installation (Windows)
 
-```powershell
-# 1. Erweiterung bauen
-powershell -ExecutionPolicy Bypass -File scripts\build-xpi.ps1
+1. Den Ordner auf den PC legen, zum Beispiel nach `C:\Coding Projekte\Aegis Browser`.
+2. `Install.bat` doppelklicken. Das Skript sucht Firefox, legt das Profil unter
+   `%LOCALAPPDATA%\Aegis\profile` an, kopiert die Oberfläche und legt die
+   Verknüpfung „Aegis“ auf den Desktop.
+3. Aegis über die Verknüpfung starten.
+4. Erweiterung laden: Bei einer signierten XPI macht das der Installer automatisch.
+   Ohne Signatur öffnet er `about:debugging`; dort die XPI einmal laden.
+   Das gilt bis zum nächsten Firefox-Neustart. Dauerhaft: [docs/SIGNIEREN.md](docs/SIGNIEREN.md).
+5. In Aegis: Einstellungen → Server-Adresse eintragen (siehe `docs/SERVER.md`).
 
-# 2. Profil anlegen, Dateien kopieren, Verknüpfung erstellen
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1
-```
+Dein normales Firefox-Profil wird nicht angefasst. Der Installer ändert keine
+Dateien im Firefox-Programmordner und trägt kein Profil in deinen Profilmanager ein.
 
-Danach:
+**Update:** Neue Version herunterladen, Ordner ersetzen, `Install.bat` erneut ausführen.
+Das Profil und alle Einstellungen bleiben. Vorher legt das Skript automatisch eine
+Sicherung in `%USERPROFILE%\Aegis-Backups` an.
 
-1. Aegis über die Verknüpfung auf dem Desktop starten.
-2. Rechtsklick auf das Taskleisten-Symbol → „An Taskleiste anheften“.
-   Windows 11 erlaubt das Anheften nur von Hand; `firefox.exe` bleibt unverändert.
-3. In Aegis: Einstellungen → Server-Adresse eintragen (siehe `docs/SERVER.md`).
+**Entfernen:** `Uninstall.bat` doppelklicken. Es entfernt Profil und Verknüpfung.
+Sicherungen und der Projektordner bleiben. Das normale Firefox bleibt unverändert.
 
-Dein normales Firefox-Profil wird nicht angefasst. Das Skript legt ein eigenes
-Profil unter `%LOCALAPPDATA%\Aegis\profile` an.
-
-**Zum Ausprobieren ohne Signatur:** in Developer Edition
-`xpinstall.signatures.required` auf `false` setzen, dann die XPI installieren.
-In Release geht nur `about:debugging` → „Temporäre Erweiterung laden“ (weg nach Neustart).
+**Taskleiste:** Rechtsklick auf das Aegis-Symbol → „An Taskleiste anheften“.
+Windows 11 erlaubt das Anheften nur von Hand; `firefox.exe` bleibt unverändert.
 
 ---
 

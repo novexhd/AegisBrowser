@@ -15,6 +15,9 @@ user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 // Schalter für das schwebende Seitenleisten-Panel.
 user_pref("aegis.sidebar.overlay", true);
 
+// Eine signierte Erweiterung im eigenen Profil sofort aktivieren.
+user_pref("extensions.autoDisableScopes", 0);
+
 /* ---------- Datenschutz ---------- */
 
 // Telemetrie und Studien aus.

@@ -127,7 +127,18 @@ var AegisServerWidget = (() => {
     els.temp.title = d.temp ? d.temp.label : "Kein Sensor gefunden";
     els.uptime.textContent = d.uptime ? AegisUtil.uptime(d.uptime) : "–";
     els.uptime.title = d.uptime || "";
-    els.net.textContent = d.net ? "↓ " + AegisUtil.rate(d.net.rx) + "  ↑ " + AegisUtil.rate(d.net.tx) : "–";
+    /* Zwei Zeilen, damit der Wert auch in der schmalen Spalte passt. */
+    if (d.net) {
+      els.net.replaceChildren(
+        document.createTextNode("↓ " + AegisUtil.rate(d.net.rx)),
+        document.createElement("br"),
+        document.createTextNode("↑ " + AegisUtil.rate(d.net.tx))
+      );
+      els.net.title = "Download " + AegisUtil.rate(d.net.rx) + " · Upload " + AegisUtil.rate(d.net.tx);
+    } else {
+      els.net.textContent = "–";
+      els.net.title = "";
+    }
 
     const ts = d.ts || Date.now();
     note.textContent = online
