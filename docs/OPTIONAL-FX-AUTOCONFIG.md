@@ -1,6 +1,6 @@
 # Optionaler Schritt 1c: echte Seiten im Panel
 
-**Nicht enthalten.** Aegis 0.1 funktioniert ohne. Dieser Schritt ist die einzige Möglichkeit,
+**Nicht enthalten.** Aegis 0.2 funktioniert ohne. Dieser Schritt ist die einzige Möglichkeit,
 ChatGPT, Gmail, WhatsApp oder Spotify **im** Panel anzuzeigen statt in einem Tab.
 
 ## Warum es nicht ohne geht
@@ -44,4 +44,4 @@ Schritt 1c als eigenes Experiment auf einem zweiten Profil bauen. Nicht im Allta
 anfangen.
 
 Ich baue diesen Schritt erst, wenn du ihn ausdrücklich freigibst. Er ist bewusst nicht
-Teil von Version 0.1.
+Teil von Version 0.2.

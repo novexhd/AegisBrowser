@@ -79,7 +79,7 @@ Daten kosten.
 
 ## 10. Signierung
 
-Unsignierte Erweiterungen laufen in Release nur temporär.
+Unsignierte Erweiterungen laufen in Firefox Release nur temporär. Aegis 0.2 nutzt deshalb standardmäßig einen eigenen Browserlauf (Developer Edition); damit ist die Erweiterung dauerhaft aktiv.
 
 - Folge: Nach einem Neustart ist Aegis weg.
 - Gegenmaßnahme: über addons.mozilla.org signieren (Kanal „unlisted“) oder Developer Edition

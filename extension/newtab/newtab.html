@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Neuer Tab</title>
+  <title>Aegis</title>
   <link rel="icon" href="../icons/aegis-32.png">
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="newtab.css">
@@ -20,20 +20,15 @@
       <div class="brand">
         <img src="../icons/aegis-32.png" alt="" width="26" height="26">
         <span class="brand-name">Aegis</span>
-        <span class="badge">0.1 Testversion</span>
-      </div>
-
-      <div class="clock">
-        <b id="clock-time">--:--</b>
-        <span id="clock-date"></span>
+        <span class="badge">0.2.3</span>
       </div>
 
       <div class="top-actions">
-        <button class="btn ghost gaming-btn" id="btn-gaming" title="Gaming-Modus ein- oder ausschalten">
+        <button class="gaming-btn" id="btn-gaming" title="Gaming-Modus ein- oder ausschalten">
           <span class="dot"></span><span id="gaming-label">Gaming-Modus</span>
         </button>
-        <button class="icon-btn" id="btn-drawer" aria-label="Schnelleinstellungen" title="Schnelleinstellungen">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7">
+        <button class="icon-btn glass" id="btn-drawer" aria-label="Schnelleinstellungen" title="Schnelleinstellungen">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
             <path d="M4 6h16M4 12h16M4 18h16"></path>
             <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"></circle>
             <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"></circle>
@@ -43,6 +38,14 @@
       </div>
     </header>
 
+    <div class="hero">
+      <span class="greeting" id="greeting">Guten Abend</span>
+      <div class="clock">
+        <b id="clock-time">--:--</b>
+        <span id="clock-date"></span>
+      </div>
+    </div>
+
     <main class="layout">
       <section class="main">
         <form class="search" id="search">
@@ -50,12 +53,16 @@
             <circle cx="11" cy="11" r="6.5"></circle>
             <path d="M16 16l4.5 4.5"></path>
           </svg>
-          <input id="search-input" placeholder="Im Web suchen mit DuckDuckGo" autocomplete="off" spellcheck="false">
+          <input id="search-input" placeholder="Suchen mit DuckDuckGo" autocomplete="off" spellcheck="false">
           <kbd>Enter</kbd>
         </form>
 
         <nav class="quick" id="quick" aria-label="Schnellstart"></nav>
 
+        <div class="section-head">
+          <h2>Dienste</h2>
+          <span class="section-note">Ziehen zum Sortieren</span>
+        </div>
         <div class="tiles" id="tiles" aria-label="Kacheln"></div>
       </section>
 
@@ -77,13 +84,13 @@
           </div>
           <div class="media-controls">
             <button class="icon-btn" data-cmd="prev" title="Zurück" aria-label="Zurück">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"></path></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"></path></svg>
             </button>
             <button class="play" id="m-playpause" data-cmd="playpause" title="Play" aria-label="Play oder Pause">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" id="m-pp-icon"><path d="M8 5v14l11-7z"></path></svg>
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" id="m-pp-icon"><path d="M8 5v14l11-7z"></path></svg>
             </button>
             <button class="icon-btn" data-cmd="next" title="Weiter" aria-label="Weiter">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l9-7z"></path></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l9-7z"></path></svg>
             </button>
             <button class="btn ghost small" id="m-open">Im Tab öffnen</button>
           </div>
@@ -126,7 +133,7 @@
     </main>
 
     <footer class="foot">
-      <span>Aegis 0.1 · lokal, ohne Werbung, ohne Telemetrie</span>
+      <span>Aegis 0.2.3 · lokal, ohne Werbung, ohne Telemetrie</span>
       <span class="tiny" id="foot-addons">–</span>
     </footer>
   </div>
@@ -143,11 +150,11 @@
 
     <section class="drawer-block">
       <h3>Hintergrund</h3>
-      <p class="tiny muted" id="bg-current">Verlauf</p>
+      <p class="tiny muted" id="bg-current">Aegis-Hintergrund</p>
       <div class="row-buttons">
         <button class="btn" id="bg-pick-image">Bild wählen</button>
         <button class="btn" id="bg-pick-video">Video wählen</button>
-        <button class="btn ghost" id="bg-reset">Verlauf</button>
+        <button class="btn ghost" id="bg-reset">Standard</button>
       </div>
       <p class="tiny muted" id="bg-hint">Bild bis 8 MB, Video bis 40 MB. Alles bleibt lokal.</p>
     </section>
@@ -190,6 +197,7 @@
   <input type="file" id="file-image" accept="image/*" hidden>
   <input type="file" id="file-video" accept="video/*" hidden>
 
+  <script src="../shared/errors.js"></script>
   <script src="../shared/defaults.js"></script>
   <script src="../shared/demo.js"></script>
   <script src="../shared/prefs.js"></script>

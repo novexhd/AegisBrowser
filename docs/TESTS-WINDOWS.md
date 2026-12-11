@@ -1,14 +1,15 @@
 # Test-Checkliste Windows
 
 Diese Liste ist für dich. Die Installations- und Deinstallationsskripte wurden auf Windows
-mit Firefox 162 geprüft. Alles andere ist für deinen Test.
-Hake ab, was funktioniert. Notiere bei Fehlern die Firefox-Version und was du gesehen hast.
+mit dem Aegis-Browserlauf (Firefox Developer Edition 163) geprüft. Alles andere ist für deinen Test.
+Hake ab, was funktioniert. Notiere bei Fehlern die Version und was du gesehen hast.
 
 **Vorbereitung**
 
 - [ ] Der komplette Ordner liegt auf dem PC.
-- [ ] `Install.bat` ausgeführt, Desktop-Verknüpfung „Aegis“ existiert.
-- [ ] Erweiterung dauerhaft geladen (signiert) oder für diese Sitzung über `about:debugging`.
+- [ ] `Install.bat` ausgeführt, Verknüpfungen „Aegis“ auf Desktop und im Startmenü vorhanden.
+- [ ] Browserlauf liegt unter `%LOCALAPPDATA%\Aegis\browser`.
+- [ ] Erweiterung ist dauerhaft geladen, ohne `about:debugging`.
 - [ ] Dein normales Firefox-Profil ist unverändert (Start über das alte Symbol prüft das).
 
 ---
@@ -16,11 +17,16 @@ Hake ab, was funktioniert. Notiere bei Fehlern die Firefox-Version und was du ge
 ## 1. Start und Profil
 
 - [ ] Aegis startet über die Verknüpfung.
-  *Erwartet:* Firefox startet, kein Profil-Dialog, dein normales Profil bleibt zu.
-- [ ] `about:support` zeigt als Profilordner `...\Aegis\profile`.
+  *Erwartet:* Aegis startet, kein Profil-Dialog, kein Einrichtungs-Assistent,
+  dein normales Firefox bleibt zu.
+- [ ] `about:support` zeigt als Profilordner `...\Aegis\profile` und als
+  Programmordner `...\Aegis\browser`.
 - [ ] `about:config` → `aegis.sidebar.overlay` ist `true`.
-- [ ] Taskleiste: Rechtsklick auf das Aegis-Symbol → „An Taskleiste anheften“.
-  *Erwartet:* Schild-Icon, nicht das Firefox-Logo. Nicht über `firefox.exe` anheften.
+- [ ] Taskleiste: Startmenü → `Aegis` rechtsklicken → „An Taskleiste anheften“.
+  *Erwartet:* Schild-Icon, nicht das Firefox-Logo. Danach startet die angeheftete
+  Verknüpfung wieder das Aegis-Profil (`about:support` prüfen).
+- [ ] Autostart: Task-Manager → Start-Apps zeigt „Aegis“. Ausschalten, neu anmelden:
+  Aegis startet nicht. Wieder einschalten, neu anmelden: Aegis startet.
 - [ ] Zwei Fenster gleichzeitig (Aegis und dein normales Firefox) stören sich nicht.
 
 ## 2. Oberfläche
@@ -52,26 +58,30 @@ Hake ab, was funktioniert. Notiere bei Fehlern die Firefox-Version und was du ge
 - [ ] Play/Pause im Widget funktioniert.
 - [ ] Vor/Zurück funktioniert.
 - [ ] Seitenleiste schließen → **Musik läuft weiter**.
-- [ ] Firefox neu starten → der Spotify-Tab ist wieder versteckt.
+- [ ] Firefox neu starten → Aegis öffnet die Startseite. Den Spotify-Tab bei Bedarf
+  über die Kachel wieder öffnen.
   *Erwartet:* Die Musik startet nicht von selbst. Erst Play im Widget drückt weiter.
-  *Wenn der Tab sichtbar bleibt:* Einstellungen → „Spotify-Tab verstecken“ prüfen.
+  *Hinweis:* Der versteckte Tab bleibt nur während einer Sitzung versteckt.
 - [ ] Einstellungen → „Spotify-Tab anzeigen“ zeigt den Tab wieder.
 - [ ] Auf dem iPhone in Firefox Sync: der Spotify-Tab erscheint in der Tab-Liste.
-  *Das ist erwartet und in Version 0.1 nicht abstellbar.*
+  *Das ist erwartet und in Version 0.2 nicht abstellbar.*
 
 ## 5. Neuer Tab
 
-- [ ] Neuer Tab zeigt Aegis, nicht die Firefox-Startseite.
-- [ ] Uhr und Datum stimmen.
+- [ ] Aegis startet direkt auf der Aegis-Startseite, nicht auf einer leeren Seite.
+- [ ] Neuer Tab zeigt die Aegis-Startseite, nicht die Firefox-Startseite.
+  *Erwartet:* ruhiges Hintergrundbild, große Uhr, Glas-Suche, einheitliche Kacheln,
+  Spotify- und Server-Karte. Keine Willkommensseite, keine Werbe-Kacheln.
+- [ ] Uhr und Datum stimmen, Begrüßung passt zur Tageszeit.
 - [ ] Suche öffnet DuckDuckGo mit dem Suchbegriff.
 - [ ] Schnellstart-Pillen öffnen WhatsApp, Gmail, TikTok, Instagram.
 - [ ] Kachel ziehen und ablegen ändert die Reihenfolge.
-- [ ] Knopf unten rechts an einer Kachel ändert die Größe (4 Stufen).
-- [ ] Firefox neu starten → Reihenfolge und Größen sind gleich.
+- [ ] Firefox neu starten → Reihenfolge ist gleich.
 - [ ] Hintergrund: Bild wählen → Bild erscheint, bleibt nach Neustart.
 - [ ] Hintergrund: Video wählen → Video läuft stumm.
 - [ ] Anderen Tab öffnen und zurückkommen → Video lief weiter, kein Ton doppelt.
-- [ ] „Verlauf“ setzt den Hintergrund zurück.
+- [ ] „Standard“ setzt das Aegis-Hintergrundbild zurück.
+- [ ] Der Regler „Abdunkeln“ verändert das Bild sofort.
 
 ## 6. Server-Widget
 
@@ -123,14 +133,15 @@ Voraussetzung: `docs/SERVER.md` ist erledigt.
 
 ## 11. Installation, Update, Entfernen
 
-- [ ] `Install.bat` findet Firefox automatisch und zeigt die Version.
-- [ ] Profil liegt unter `%LOCALAPPDATA%\Aegis\profile`.
+- [ ] `Install.bat` findet Firefox und zeigt den Aegis-Browserlauf.
+- [ ] Profil liegt unter `%LOCALAPPDATA%\Aegis\profile`, Lauf unter `...\Aegis\browser`.
 - [ ] `Install.bat` erneut ausführen: Version bleibt, Profil und Layout bleiben.
   *Erwartet:* Vorher entsteht ein ZIP in `%USERPROFILE%\Aegis-Backups`.
 - [ ] Firewall oder Virenscanner meldet nichts Unerwartetes.
-- [ ] `Uninstall.bat`: Profil und Desktop-Verknüpfung sind weg.
+- [ ] `Uninstall.bat`: Profil, Browserlauf, Desktop-, Startmenü- und Autostart-Verknüpfung sind weg.
 - [ ] Normales Firefox startet danach normal.
 - [ ] `Install.bat` nach dem Entfernen installiert wieder sauber.
+- [ ] Nach einem Update steht in `%LOCALAPPDATA%\Aegis\install.json` die neue Version.
 
 ---
 
@@ -140,7 +151,7 @@ Voraussetzung: `docs/SERVER.md` ist erledigt.
 |---|---|
 | Oberfläche kaputt, nichts lesbar | `chrome\userChrome.css` umbenennen, Firefox neu starten |
 | Seitenleiste verdeckt die Seite dauerhaft | `aegis.sidebar.overlay` = `false` |
-| Erweiterung nach Neustart weg | unsigniert: [SIGNIEREN.md](SIGNIEREN.md) oder Developer Edition |
+| Erweiterung nach Neustart weg | Browserlauf prüfen (`%LOCALAPPDATA%\Aegis\browser`), `Install.bat` erneut |
 | Spotify-Steuerung ohne Wirkung | Spotify-Tab anzeigen, Seite neu laden, dann testen |
 | Widget dauerhaft offline | `curl -u user:pass http://server:61208/api/4/version` |
 

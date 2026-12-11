@@ -2,17 +2,21 @@
 <#
   Aegis - Installation und Update fuer Windows
   ------------------------------------------------------------
-  Sucht Firefox, legt ein eigenes Profil an, kopiert die Oberflaeche,
-  installiert die Erweiterung und legt eine Verknuepfung an.
-  Das normale Firefox-Profil wird nicht angefasst.
+  Legt ein eigenes Profil an, kopiert die Oberflaeche, richtet die
+  Erweiterung dauerhaft ein und legt Verknuepfungen fuer Desktop,
+  Startmenue und Autostart an.
+
+  Fuer unsignierte Erweiterungen richtet Aegis einen eigenen
+  Browserlauf ein (Firefox Developer Edition, ca. 100 MB). Der
+  normale Firefox bleibt unangetastet.
 
   Ausfuehren: Install.bat
   Direkt:     powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 
   Parameter (normalerweise nicht noetig):
-    -ProfileDir   Zielprofil, Standard %LOCALAPPDATA%\Aegis\profile
-    -FirefoxPath  firefox.exe, falls die Suche fehlschlaegt
-    -SkipExtension, -NoShortcut, -NoLaunch, -NoBackup
+    -ProfileDir    Zielprofil, Standard %LOCALAPPDATA%\Aegis\profile
+    -FirefoxPath   firefox.exe, falls die Suche fehlschlaegt
+    -SkipExtension, -NoShortcut, -NoAutostart, -NoLaunch, -NoBackup, -NoRuntime
 #>
 
 [CmdletBinding()]
@@ -22,8 +26,10 @@ param(
   [string]$BackupDest = (Join-Path $env:USERPROFILE "Aegis-Backups"),
   [switch]$SkipExtension,
   [switch]$NoShortcut,
+  [switch]$NoAutostart,
   [switch]$NoLaunch,
-  [switch]$NoBackup
+  [switch]$NoBackup,
+  [switch]$NoRuntime
 )
 
 $ErrorActionPreference = "Stop"
@@ -31,6 +37,8 @@ $ProfileDir = [System.IO.Path]::GetFullPath($ProfileDir).TrimEnd('\')
 $root = Split-Path -Parent $PSScriptRoot
 $installRoot = Split-Path -Parent $ProfileDir
 $markerPath = Join-Path $installRoot "install.json"
+$runtimeDir = Join-Path $installRoot "browser"
+$runtimeExe = Join-Path $runtimeDir "firefox.exe"
 
 function Write-Step($text) { Write-Host ("`n== " + $text) -ForegroundColor Cyan }
 function Write-Ok($text) { Write-Host ("   OK: " + $text) -ForegroundColor Green }
@@ -44,12 +52,10 @@ function Find-Firefox {
     $candidates += (Join-Path $base "Firefox Developer Edition\firefox.exe")
     $candidates += (Join-Path $base "Firefox Nightly\firefox.exe")
   }
-
   foreach ($path in $candidates) {
     if ($path -and (Test-Path $path)) { return (Resolve-Path $path).Path }
   }
 
-  # Registry als zweite Quelle.
   foreach ($name in @("Mozilla Firefox", "Firefox Developer Edition", "Firefox Nightly")) {
     foreach ($base in @("HKLM:\SOFTWARE\$name", "HKLM:\SOFTWARE\WOW6432Node\$name", "HKCU:\SOFTWARE\$name")) {
       $item = Get-ItemProperty $base -ErrorAction SilentlyContinue
@@ -130,10 +136,7 @@ function Get-Xpi([string]$version) {
     & (Join-Path $PSScriptRoot "build-xpi.ps1") | Out-Host
     $list = @(Get-ChildItem $dist -Filter $pattern -File -ErrorAction SilentlyContinue)
   }
-  if ($list.Count -eq 0) {
-    # Notfall: eine anders benannte XPI im Ordner.
-    $list = @(Get-ChildItem $dist -Filter "aegis-*.xpi" -File -ErrorAction SilentlyContinue)
-  }
+  if ($list.Count -eq 0) { $list = @(Get-ChildItem $dist -Filter "aegis-*.xpi" -File -ErrorAction SilentlyContinue) }
   if ($list.Count -eq 0) { throw "Die Erweiterung konnte nicht gebaut werden." }
 
   $signed = @($list | Where-Object { Test-SignedXpi $_.FullName } | Sort-Object LastWriteTime -Descending)
@@ -142,6 +145,107 @@ function Get-Xpi([string]$version) {
   $signedFile = $null
   if ($signed.Count -gt 0) { $signedFile = $signed[0] }
   return [pscustomobject]@{ Signed = $signedFile; Any = $any[0] }
+}
+
+function Find-SevenZip {
+  $bases = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, (Join-Path $env:LOCALAPPDATA "Programs"))
+  foreach ($base in $bases) {
+    if (-not $base) { continue }
+    $candidate = Join-Path $base "7-Zip\7z.exe"
+    if (Test-Path $candidate) { return (Resolve-Path $candidate).Path }
+  }
+  $cmd = Get-Command 7z.exe -ErrorAction SilentlyContinue
+  if ($cmd) { return $cmd.Source }
+  return $null
+}
+
+function Get-RuntimeInfo {
+  if (-not (Test-Path $runtimeExe)) { return $null }
+  $info = Get-FirefoxInfo $runtimeExe
+  $info.CanUnsigned = $true
+  return $info
+}
+
+function Set-RuntimeBranding([string]$target) {
+  $exe = Join-Path $target "firefox.exe"
+  $icon = Join-Path $root "assets\aegis.ico"
+  if (-not (Test-Path $icon)) { return }
+
+  $tool = Join-Path $env:TEMP "rcedit-x64.exe"
+  if (-not (Test-Path $tool)) {
+    & curl.exe -L --fail --silent --show-error -o $tool "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe"
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tool)) { throw "rcedit konnte nicht geladen werden." }
+  }
+
+  & $tool $exe --set-icon $icon --set-version-string FileDescription "Aegis Browser" --set-version-string ProductName "Aegis Browser" --set-version-string CompanyName "Aegis" --set-version-string LegalCopyright "Aegis, MPL-2.0" | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Der Browserlauf konnte nicht umbenannt werden." }
+}
+
+function Install-Runtime([string]$target) {
+  $url = "https://download.mozilla.org/?product=firefox-devedition-latest-ssl&os=win64&lang=de"
+  $setup = Join-Path $env:TEMP "aegis-devedition-setup.exe"
+  if (Test-Path $setup) { Remove-Item $setup -Force -ErrorAction SilentlyContinue }
+
+  Write-Host "   Lade Firefox Developer Edition (ca. 100 MB) ..."
+  & curl.exe -L --fail --progress-bar -o $setup $url
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path $setup)) { throw "Der Download ist fehlgeschlagen. Bitte Internetverbindung pruefen." }
+  if ((Get-Item $setup).Length -lt 50MB) { throw "Die heruntergeladene Datei ist zu klein." }
+
+  $seven = Find-SevenZip
+  if (-not $seven) { throw "7-Zip wurde nicht gefunden. Bitte 7-Zip installieren oder eine signierte XPI verwenden." }
+
+  $tempDir = Join-Path $env:TEMP ("aegis-de-" + [guid]::NewGuid().ToString("N"))
+  Write-Host "   Entpacke den Browserlauf ..."
+  & $seven x $setup ("-o" + $tempDir) -y | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Entpacken mit 7-Zip ist fehlgeschlagen." }
+
+  $core = Join-Path $tempDir "core"
+  if (-not (Test-Path (Join-Path $core "firefox.exe"))) { throw "Der Browserlauf wurde im Paket nicht gefunden." }
+
+  if (Test-Path $target) { Remove-Item $target -Recurse -Force }
+  New-Item -ItemType Directory -Path $target -Force | Out-Null
+  Copy-Item (Join-Path $core "*") $target -Recurse -Force
+
+  try { Set-RuntimeBranding $target } catch { Write-Warn $_.Exception.Message; Write-Host "   Der Browser startet trotzdem." }
+
+  $version = "unbekannt"
+  $ini = Join-Path $target "application.ini"
+  if (Test-Path $ini) {
+    foreach ($line in Get-Content $ini) { if ($line -match '^Version=(.+)$') { $version = $Matches[1].Trim() } }
+  }
+  $marker = [ordered]@{
+    product = "Aegis Browserlauf"
+    browser = "Firefox Developer Edition"
+    version = $version
+    unsigned = $true
+    installedAt = (Get-Date).ToString("s")
+  }
+  $marker | ConvertTo-Json | Set-Content -Path (Join-Path $target "runtime.json") -Encoding UTF8
+
+  Remove-Item $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item $setup -Force -ErrorAction SilentlyContinue
+}
+
+function New-AegisShortcut([string]$path, $browser) {
+  $shell = New-Object -ComObject WScript.Shell
+  $sc = $shell.CreateShortcut($path)
+  $sc.TargetPath = $browser.Path
+  $sc.Arguments = '-no-remote -profile "' + $ProfileDir + '"'
+  $sc.WorkingDirectory = Split-Path $browser.Path
+  $sc.IconLocation = (Join-Path $installRoot "aegis.ico") + ",0"
+  $sc.Description = "Aegis Browser"
+  $sc.Save()
+}
+
+function Remove-AegisShortcut([string]$path) {
+  if (-not (Test-Path $path)) { return }
+  $remove = $true
+  try {
+    $shell = New-Object -ComObject WScript.Shell
+    $sc = $shell.CreateShortcut($path)
+    if ($sc.Arguments -and $sc.Arguments.IndexOf($ProfileDir, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { $remove = $false }
+  } catch { }
+  if ($remove) { Remove-Item $path -Force -ErrorAction SilentlyContinue }
 }
 
 # ---------- Start ----------
@@ -159,17 +263,79 @@ if (Test-Path $markerPath) {
   try { $old = Get-Content $markerPath -Raw | ConvertFrom-Json } catch { $old = $null }
 }
 
-Write-Step "Firefox suchen"
-if (-not $FirefoxPath) { $FirefoxPath = Find-Firefox }
-if (-not $FirefoxPath) { throw "Firefox wurde nicht gefunden. Bitte Firefox installieren oder -FirefoxPath angeben." }
-if (-not (Test-Path $FirefoxPath)) { throw "Firefox fehlt: $FirefoxPath" }
-$info = Get-FirefoxInfo $FirefoxPath
-Write-Ok ("{0} ({1})" -f $info.Path, $info.Version)
-if ($old -and $old.version) { Write-Host ("   Installierte Aegis-Version: " + $old.version) }
-
 Write-Step "Aegis schliessen"
 Stop-Aegis $ProfileDir
 Write-Ok "Kein Aegis-Fenster mehr offen"
+
+Write-Step "Firefox suchen"
+$systemInfo = $null
+if ($FirefoxPath) {
+  if (-not (Test-Path $FirefoxPath)) { throw "Firefox fehlt: $FirefoxPath" }
+  $systemInfo = Get-FirefoxInfo $FirefoxPath
+} else {
+  $found = Find-Firefox
+  if ($found) { $systemInfo = Get-FirefoxInfo $found }
+}
+if ($systemInfo) { Write-Ok ("{0} ({1})" -f $systemInfo.Path, $systemInfo.Version) }
+else { Write-Host "   Kein Firefox gefunden. Aegis kann einen eigenen Browserlauf nutzen." }
+
+Write-Step "Erweiterung pruefen"
+$xpi = $null
+if ($SkipExtension) {
+  Write-Host "   Uebersprungen (-SkipExtension)."
+} else {
+  $xpi = Get-Xpi $version
+  if ($xpi.Signed) { Write-Ok ("Signierte XPI: " + $xpi.Signed.Name) }
+  else { Write-Host ("   Unsignierte XPI: " + $xpi.Any.Name) }
+}
+
+Write-Step "Browser waehlen"
+$browser = Get-RuntimeInfo
+$usingRuntime = $false
+if ($browser) {
+  $usingRuntime = $true
+  Write-Ok ("Aegis-Browserlauf: " + $browser.Version)
+} elseif ($systemInfo -and ($SkipExtension -or $xpi.Signed -or $systemInfo.CanUnsigned)) {
+  $browser = $systemInfo
+  Write-Ok ("Vorhandener Firefox: " + $browser.Version)
+} else {
+  if ($NoRuntime) {
+    if ($systemInfo) {
+      $browser = $systemInfo
+      Write-Warn "Kein eigener Browserlauf. Die Erweiterung wird nur temporaer geladen."
+    } else {
+      throw "Kein Firefox und kein Aegis-Browserlauf. Bitte -NoRuntime entfernen."
+    }
+  } else {
+    Write-Warn "Firefox Release kann unsignierte Erweiterungen nicht dauerhaft laden."
+    Write-Host "   Aegis richtet einen eigenen Browserlauf ein (Firefox Developer Edition, ca. 100 MB)."
+    $answer = Read-Host "Jetzt herunterladen? (J/N)"
+    if ($answer -and $answer -notmatch '^(?i)j') {
+      if ($systemInfo) {
+        $browser = $systemInfo
+        Write-Warn "Uebersprungen. Die Erweiterung wird nur temporaer geladen."
+      } else {
+        throw "Ohne Browserlauf kann Aegis nicht installiert werden."
+      }
+    } else {
+      try {
+        Install-Runtime $runtimeDir
+        $browser = Get-RuntimeInfo
+        if (-not $browser) { throw "Der Browserlauf wurde nicht gefunden." }
+        $usingRuntime = $true
+        Write-Ok ("Aegis-Browserlauf: " + $browser.Version)
+      } catch {
+        if ($systemInfo) {
+          $browser = $systemInfo
+          Write-Warn $_.Exception.Message
+          Write-Warn "Die Erweiterung wird nur temporaer geladen."
+        } else {
+          throw
+        }
+      }
+    }
+  }
+}
 
 if ($old -and $old.version -and $old.version -ne $version) {
   Write-Host ("   Update: " + $old.version + " -> " + $version)
@@ -190,26 +356,22 @@ Write-Ok ("Profil: " + $ProfileDir)
 Write-Step "Erweiterung"
 $extState = "uebersprungen"
 $opened = $false
-if ($SkipExtension) {
-  Write-Host "   Uebersprungen (-SkipExtension)."
-} else {
-  $xpi = Get-Xpi $version
+if (-not $SkipExtension) {
   if ($xpi.Signed) {
-    Write-Ok ("Signierte XPI: " + $xpi.Signed.Name)
     $extDir = Join-Path $ProfileDir "extensions"
     New-Item -ItemType Directory -Path $extDir -Force | Out-Null
     Get-ChildItem $extDir -Filter "aegis@novexhd.local*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
     Copy-Item $xpi.Signed.FullName (Join-Path $extDir "aegis@novexhd.local.xpi") -Force
     $extState = "signiert"
     Write-Ok "Wird beim naechsten Start automatisch geladen"
-  } elseif ($info.CanUnsigned) {
-    Write-Warn ("Unsigned, aber " + $info.Name + " erlaubt das dauerhaft.")
+  } elseif ($browser.CanUnsigned) {
     $extDir = Join-Path $ProfileDir "extensions"
     New-Item -ItemType Directory -Path $extDir -Force | Out-Null
     Get-ChildItem $extDir -Filter "aegis@novexhd.local*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
     Copy-Item $xpi.Any.FullName (Join-Path $extDir "aegis@novexhd.local.xpi") -Force
     Add-Content -Path (Join-Path $ProfileDir "user.js") -Value 'user_pref("xpinstall.signatures.required", false);' -Encoding ASCII
-    $extState = "unsigniert (Dev/ESR)"
+    if ($usingRuntime) { $extState = "dauerhaft (Aegis-Browserlauf)" }
+    else { $extState = "dauerhaft (Firefox Dev/ESR)" }
     Write-Ok "Wird beim naechsten Start automatisch geladen"
   } else {
     New-Item -ItemType Directory -Path $installRoot -Force | Out-Null
@@ -222,11 +384,8 @@ if ($SkipExtension) {
     Write-Host "   2. 'Temporaere Erweiterung laden'"
     Write-Host ("   3. Datei: " + $temporary)
     Write-Host "   Dauerhaft: docs\SIGNIEREN.md (kostenlos, einmal signieren)."
-    if (Test-Path (Join-Path $ProfileDir "extensions\aegis@novexhd.local.xpi")) {
-      Write-Warn "Im Profil liegt noch eine alte signierte XPI. Sie bleibt aktiv, bis die neue signiert ist."
-    }
     if (-not $NoLaunch) {
-      Start-Process -FilePath $info.Path -ArgumentList ('-no-remote -profile "' + $ProfileDir + '" about:debugging#/runtime/this-firefox')
+      Start-Process -FilePath $browser.Path -ArgumentList ('-no-remote -profile "' + $ProfileDir + '" about:debugging#/runtime/this-firefox')
       Start-Sleep -Seconds 2
       Start-Process explorer.exe -ArgumentList ('/select,"' + $temporary + '"')
       $opened = $true
@@ -235,17 +394,26 @@ if ($SkipExtension) {
 }
 
 if (-not $NoShortcut) {
-  Write-Step "Verknuepfung"
-  $shortcutPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "Aegis.lnk"
-  $shell = New-Object -ComObject WScript.Shell
-  $sc = $shell.CreateShortcut($shortcutPath)
-  $sc.TargetPath = $info.Path
-  $sc.Arguments = '-no-remote -profile "' + $ProfileDir + '"'
-  $sc.WorkingDirectory = Split-Path $info.Path
-  $sc.IconLocation = (Join-Path $root "assets\aegis.ico") + ",0"
-  $sc.Description = "Aegis Browser"
-  $sc.Save()
+  Write-Step "Verknuepfungen"
+  Copy-Item (Join-Path $root "assets\aegis.ico") (Join-Path $installRoot "aegis.ico") -Force
+  $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Aegis.lnk"
+  New-AegisShortcut $desktop $browser
   Write-Ok "Desktop\Aegis.lnk"
+
+  $programs = Join-Path ([Environment]::GetFolderPath("Programs")) "Aegis.lnk"
+  New-AegisShortcut $programs $browser
+  Write-Ok "Startmenue\Aegis.lnk"
+
+  $startup = Join-Path ([Environment]::GetFolderPath("Startup")) "Aegis.lnk"
+  if ($NoAutostart) {
+    Remove-AegisShortcut $startup
+    Write-Host "   Autostart nicht eingerichtet (-NoAutostart)."
+  } else {
+    New-AegisShortcut $startup $browser
+    Write-Ok "Autostart eingerichtet (Task-Manager -> Start-Apps)"
+  }
+} else {
+  Write-Host "   Verknuepfungen uebersprungen (-NoShortcut)."
 }
 
 New-Item -ItemType Directory -Path $installRoot -Force | Out-Null
@@ -254,24 +422,30 @@ $data = [ordered]@{
   version = $version
   installedAt = (Get-Date).ToString("s")
   profileDir = $ProfileDir
-  firefox = $info.Path
-  firefoxVersion = $info.Version
+  browser = $browser.Path
+  browserVersion = $browser.Version
+  runtime = $usingRuntime
   extension = $extState
+  autostart = ((-not $NoAutostart) -and (-not $NoShortcut))
 }
 $data | ConvertTo-Json | Set-Content -Path $markerPath -Encoding UTF8
 
 Write-Step "Fertig"
 Write-Host ("   Aegis:       " + $version)
 Write-Host ("   Profil:      " + $ProfileDir)
-Write-Host ("   Firefox:     " + $info.Path)
+Write-Host ("   Browser:     " + $browser.Path)
 Write-Host ("   Erweiterung: " + $extState)
 Write-Host ""
 Write-Host "Dein normales Firefox-Profil wurde nicht angefasst."
+if (-not $NoShortcut -and -not $NoAutostart) {
+  Write-Host "Autostart: eingerichtet. Abschalten im Task-Manager unter Start-Apps."
+}
+Write-Host "Taskleiste: Startmenue -> Aegis rechtsklicken -> 'An Taskleiste anheften'."
 Write-Host "Entfernen: Uninstall.bat"
 
 if (-not $NoLaunch -and -not $opened) {
   $answer = Read-Host "Aegis jetzt starten? (J/N)"
   if ($answer -match '^(?i)j') {
-    Start-Process -FilePath $info.Path -ArgumentList ('-no-remote -profile "' + $ProfileDir + '"')
+    Start-Process -FilePath $browser.Path -ArgumentList ('-no-remote -profile "' + $ProfileDir + '"')
   }
 }

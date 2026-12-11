@@ -90,7 +90,7 @@
 
   function fillBackground() {
     const bg = settings.background;
-    $("#bg-dim").value = bg.dim ?? 38;
+    $("#bg-dim").value = bg.dim ?? 44;
     $("#bg-info").textContent = !bg || bg.type === "gradient"
       ? "Aktuell: Verlauf"
       : bg.type === "image" ? "Aktuell: eigenes Bild" : "Aktuell: eigenes Video";
@@ -135,9 +135,10 @@
   });
 
   $("#bg-none").addEventListener("click", async () => {
-    await save({ background: { ...settings.background, type: "gradient", image: "", video: "" } });
+    const background = JSON.parse(JSON.stringify(AEGIS_DEFAULT.background));
+    await save({ background });
     fillBackground();
-    toast("Verlauf aktiv.");
+    toast("Aegis-Hintergrund aktiv.");
   });
 
   $("#bg-dim").addEventListener("change", async () => {

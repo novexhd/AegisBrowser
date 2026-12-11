@@ -18,6 +18,24 @@ user_pref("aegis.sidebar.overlay", true);
 // Eine signierte Erweiterung im eigenen Profil sofort aktivieren.
 user_pref("extensions.autoDisableScopes", 0);
 
+/* ---------- Erster Start ---------- */
+
+// Keine Firefox-Begruessung und keine "Was ist neu"-Seite.
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.startup.firstrunSkipsHomepage", false);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("browser.messaging-system.whatsNewPanel.enabled", false);
+user_pref("browser.shell.skipDefaultBrowserCheckOnFirstRun", true);
+user_pref("browser.uitour.enabled", false);
+
+// Firefox View nicht in der Tab-Leiste.
+user_pref("browser.firefox-view.feature-enabled", false);
+user_pref("browser.tabs.firefox-view", false);
+
+// Ruhige Startseite, falls die Erweiterung einmal fehlt.
+user_pref("browser.newtabpage.activity-stream.feeds.topsites", false);
+user_pref("browser.newtabpage.activity-stream.default.sites", "");
+
 /* ---------- Datenschutz ---------- */
 
 // Telemetrie und Studien aus.
@@ -59,8 +77,8 @@ user_pref("media.gmp-widevinecdm.visible", true);
 
 /* ---------- Start, Tabs, Sitzung ---------- */
 
-// Letzte Sitzung wiederherstellen (wichtig für Spotify und Arbeitsbereiche).
-user_pref("browser.startup.page", 3);
+// Immer auf der Aegis-Startseite starten. Der neue Tab ist die Aegis-Seite.
+user_pref("browser.startup.page", 1);
 user_pref("browser.startup.homepage", "about:newtab");
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("browser.tabs.warnOnClose", true);
@@ -86,8 +104,13 @@ user_pref("browser.download.start_downloads_in_tmp_dir", false);
 
 user_pref("browser.compactmode.show", true);
 user_pref("browser.uidensity", 0);
+user_pref("browser.tabs.drawInTitlebar", true);
+user_pref("taskbar.grouping.useprofile", true);
 user_pref("browser.toolbars.bookmarks.visibility", "never");
 user_pref("ui.systemUsesDarkTheme", 1);
+user_pref("browser.theme.content-theme", 0);
+user_pref("browser.theme.toolbar-theme", 0);
+user_pref("extensions.activeThemeID", "firefox-compact-dark@mozilla.org");
 
 /* ---------- Updates ---------- */
 

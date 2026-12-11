@@ -2,8 +2,8 @@
   "manifest_version": 2,
   "name": "Aegis",
   "short_name": "Aegis",
-  "version": "0.1.0",
-  "description": "Aegis: schwebende Seitenleiste, eigener neuer Tab, Mediensteuerung und Server-Widget.",
+  "version": "0.2.3",
+  "description": "Aegis: ruhige Glas-Startseite, schwebende Seitenleiste, Mediensteuerung und Server-Widget.",
   "author": "novexhd",
   "browser_specific_settings": {
     "gecko": {
@@ -30,6 +30,8 @@
   "background": {
     "scripts": [
       "shared/defaults.js",
+      "background/theme.js",
+      "background/startpage.js",
       "background/store.js",
       "background/glances.js",
       "background/media.js",

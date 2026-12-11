@@ -1,10 +1,10 @@
-/* Aegis – Farben, Leisten, Tabs, Adressleiste. */
+/* Aegis – ruhige, dunkle Leisten. Keine Firefox-Werbung, keine laute Farbe. */
 
 :root {
-  --aegis-bg: #070b13;
-  --aegis-bg-2: #0b1120;
-  --aegis-line: rgba(255, 255, 255, 0.10);
-  --aegis-line-strong: rgba(255, 255, 255, 0.18);
+  --aegis-bg: #05070d;
+  --aegis-bar: #080d17;
+  --aegis-line: rgba(255, 255, 255, 0.09);
+  --aegis-line-strong: rgba(255, 255, 255, 0.16);
   --aegis-accent: #5ad2ff;
   --aegis-accent-2: #8b7bff;
   --aegis-text: #e9f0fb;
@@ -18,8 +18,9 @@
 }
 
 #navigator-toolbox {
-  background: linear-gradient(180deg, #0b1120 0%, #080d17 100%) !important;
+  background: linear-gradient(180deg, #0a101c 0%, #070c15 100%) !important;
   border-bottom: 1px solid var(--aegis-line) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22) !important;
 }
 
 #TabsToolbar,
@@ -29,64 +30,67 @@
   background: transparent !important;
 }
 
+#nav-bar {
+  padding: 4px 10px 6px !important;
+}
+
+/* Firefox View braucht niemand in Aegis. */
+#firefox-view-button {
+  display: none !important;
+}
+
 /* ---------- Tabs ---------- */
 
 #tabbrowser-tabs .tab-background {
-  border-radius: 10px !important;
+  border-radius: 9px !important;
   transition: background 0.15s ease;
 }
 
 #tabbrowser-tabs .tabbrowser-tab[selected] .tab-background {
-  background: linear-gradient(135deg, rgba(90, 210, 255, 0.22), rgba(139, 123, 255, 0.18)) !important;
-  box-shadow: inset 0 0 0 1px var(--aegis-line) !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  box-shadow:
+    inset 0 -2px 0 rgba(90, 210, 255, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
 }
 
 #tabbrowser-tabs .tabbrowser-tab:hover:not([selected]) .tab-background {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.045) !important;
 }
 
 .tab-close-button:hover {
-  background-color: rgba(255, 107, 129, 0.25) !important;
+  background-color: rgba(255, 107, 129, 0.22) !important;
 }
 
 /* ---------- Adressleiste ---------- */
 
 #urlbar-background,
 #searchbar {
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   border: 1px solid var(--aegis-line) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
 }
 
 #urlbar[focused="true"] > #urlbar-background {
-  border-color: rgba(90, 210, 255, 0.55) !important;
-  box-shadow: 0 0 0 3px rgba(90, 210, 255, 0.14) !important;
+  border-color: rgba(90, 210, 255, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(90, 210, 255, 0.10) !important;
 }
 
 #urlbar .urlbar-input {
   color: var(--aegis-text) !important;
 }
 
-/* ---------- Seitliche Fläche ---------- */
+/* ---------- Inhaltsfläche ---------- */
 
-/* Runde Ecken für den Inhalt. Bei Problemen diese Regel löschen. */
 #tabbrowser-tabbox {
-  border-radius: 12px;
+  border-radius: 10px;
   overflow: clip;
 }
 
-/* Vollbild nicht beschneiden. */
 #main-window[inFullscreen] #tabbrowser-tabbox,
 #main-window[inDOMFullscreen] #tabbrowser-tabbox {
   border-radius: 0 !important;
   overflow: visible !important;
-}
-
-/* ---------- Lesezeichenleiste ---------- */
-
-#PersonalToolbar {
-  padding-inline: 6px !important;
 }
 
 /* ---------- Menüs ---------- */
@@ -100,6 +104,6 @@ panel {
 /* ---------- Auswahl ---------- */
 
 ::selection {
-  background: rgba(90, 210, 255, 0.32) !important;
+  background: rgba(90, 210, 255, 0.30) !important;
   color: #ffffff !important;
 }

@@ -2,7 +2,8 @@
    Nur für die Vorschau im Browser ohne Firefox-Erweiterung.
    In Firefox ist "browser" vorhanden, dann macht diese Datei nichts. */
 
-if (typeof browser === "undefined") {
+/* Auf echten Erweiterungsseiten nie Demo-Daten zeigen. */
+if (typeof browser === "undefined" && location.protocol !== "moz-extension:") {
   const KEY = "aegis-demo-settings";
 
   const demoCover =

@@ -1,7 +1,7 @@
 /* Aegis – Standardwerte und kleine Helfer.
    Diese Datei wird vom Hintergrund und von allen Seiten geladen. */
 
-var AEGIS_VERSION = "0.1.0";
+var AEGIS_VERSION = "0.2.3";
 
 /* Alle Einstellungen liegen in einem Objekt im lokalen Speicher. */
 var AEGIS_DEFAULT = {
@@ -18,16 +18,16 @@ var AEGIS_DEFAULT = {
   ],
   quickstart: ["whatsapp", "gmail", "tiktok", "instagram"],
   tiles: [
-    { app: "chatgpt",   w: 2, h: 1 },
+    { app: "chatgpt",   w: 1, h: 1 },
     { app: "claude",    w: 1, h: 1 },
     { app: "gmail",     w: 1, h: 1 },
     { app: "whatsapp",  w: 1, h: 1 },
     { app: "spotify",   w: 1, h: 1 },
     { app: "tiktok",    w: 1, h: 1 },
     { app: "instagram", w: 1, h: 1 },
-    { app: "casaos",    w: 2, h: 1 }
+    { app: "casaos",    w: 1, h: 1 }
   ],
-  background: { type: "gradient", image: "", video: "", dim: 38 },
+  background: { type: "image", image: "../assets/wallpaper.jpg", video: "", dim: 44 },
   server: { url: "", user: "", pass: "", intervalSec: 10 },
   media: { hideSpotify: true },
   gaming: { active: false },

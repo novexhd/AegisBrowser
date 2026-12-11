@@ -2,16 +2,12 @@
 <#
   Aegis - Deinstallation fuer Windows
   ------------------------------------------------------------
-  Entfernt das Aegis-Profil und die Verknuepfung auf dem Desktop.
+  Entfernt das Aegis-Profil, den eigenen Browserlauf und die
+  Verknuepfungen auf Desktop, im Startmenue und im Autostart.
   Das normale Firefox-Profil und die Firefox-Programmdateien bleiben.
   Sicherungen in %USERPROFILE%\Aegis-Backups bleiben absichtlich liegen.
 
   Ausfuehren: Uninstall.bat
-  Direkt:     powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1
-
-  Parameter:
-    -ProfileDir  Zielprofil, Standard %LOCALAPPDATA%\Aegis\profile
-    -Force       ohne Rueckfrage
 #>
 
 [CmdletBinding()]
@@ -42,6 +38,17 @@ function Stop-Aegis([string]$profile) {
   }
 }
 
+function Remove-AegisShortcut([string]$path) {
+  if (-not (Test-Path $path)) { return }
+  $remove = $true
+  try {
+    $shell = New-Object -ComObject WScript.Shell
+    $sc = $shell.CreateShortcut($path)
+    if ($sc.Arguments -and $sc.Arguments.IndexOf($ProfileDir, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { $remove = $false }
+  } catch { }
+  if ($remove) { Remove-Item $path -Force -ErrorAction SilentlyContinue }
+}
+
 Write-Host "Aegis Browser - Deinstallation" -ForegroundColor Cyan
 
 $hasProfile = Test-Path $ProfileDir
@@ -56,7 +63,8 @@ if (-not $Force) {
   Write-Host ""
   Write-Host "Entfernt werden:"
   Write-Host ("  Profil:       " + $ProfileDir)
-  Write-Host "  Verknuepfung: Desktop\Aegis.lnk"
+  Write-Host "  Browserlauf:  " + (Join-Path $installRoot "browser")
+  Write-Host "  Verknuepfungen: Desktop, Startmenue, Autostart"
   Write-Host ""
   Write-Host "Dein normales Firefox-Profil und die Firefox-Programmdateien bleiben."
   $answer = Read-Host "Wirklich entfernen? (J/N)"
@@ -67,26 +75,16 @@ Write-Step "Aegis schliessen"
 Stop-Aegis $ProfileDir
 Write-Ok "Kein Aegis-Fenster mehr offen"
 
-Write-Step "Verknuepfung entfernen"
-$shortcutPath = Join-Path ([Environment]::GetFolderPath("Desktop")) "Aegis.lnk"
-if (Test-Path $shortcutPath) {
-  $remove = $true
-  try {
-    $shell = New-Object -ComObject WScript.Shell
-    $sc = $shell.CreateShortcut($shortcutPath)
-    if ($sc.Arguments -and $sc.Arguments.IndexOf($ProfileDir, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { $remove = $false }
-  } catch { }
-  if ($remove) {
-    Remove-Item $shortcutPath -Force
-    Write-Ok "Desktop\Aegis.lnk entfernt"
-  } else {
-    Write-Warn "Desktop\Aegis.lnk zeigt auf ein anderes Profil. Nicht geloescht."
-  }
-} else {
-  Write-Host "   Keine Verknuepfung gefunden."
-}
+Write-Step "Verknuepfungen entfernen"
+$desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "Aegis.lnk"
+$programs = Join-Path ([Environment]::GetFolderPath("Programs")) "Aegis.lnk"
+$startup = Join-Path ([Environment]::GetFolderPath("Startup")) "Aegis.lnk"
+Remove-AegisShortcut $desktop
+Remove-AegisShortcut $programs
+Remove-AegisShortcut $startup
+Write-Ok "Desktop, Startmenue und Autostart geprueft"
 
-Write-Step "Profil entfernen"
+Write-Step "Profil und Browserlauf entfernen"
 $fullRoot = [System.IO.Path]::GetFullPath($installRoot).TrimEnd('\')
 $forbidden = @()
 foreach ($p in @($env:LOCALAPPDATA, $env:USERPROFILE, $env:WINDIR, $env:ProgramFiles, ${env:ProgramFiles(x86)})) {

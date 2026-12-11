@@ -13,8 +13,10 @@
 
   function tick() {
     const now = new Date();
+    const hour = now.getHours();
     $("#clock-time").textContent = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     $("#clock-date").textContent = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    $("#greeting").textContent = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
   }
 
   /* ---------- Suche ---------- */
@@ -91,7 +93,9 @@
 
   function paintBackgroundLabel() {
     const bg = settings.background;
+    const isDefault = bg && bg.type === "image" && bg.image === AEGIS_DEFAULT.background.image;
     const label = !bg || bg.type === "gradient" ? "Verlauf"
+      : isDefault ? "Aegis-Hintergrund"
       : bg.type === "image" ? "Eigenes Bild" : "Eigenes Video";
     $("#bg-current").textContent = label;
   }
@@ -141,10 +145,10 @@
   });
 
   $("#bg-reset").addEventListener("click", async () => {
-    const next = await AegisPrefs.set({ background: { ...settings.background, type: "gradient", image: "", video: "" } });
+    const next = await AegisPrefs.set({ background: AegisUtil.clone(AEGIS_DEFAULT.background) });
     settings = next;
     rememberBackground(next.background);
-    $("#bg-hint").textContent = "Verlauf ist wieder aktiv.";
+    $("#bg-hint").textContent = "Aegis-Hintergrund ist wieder aktiv.";
   });
 
   /* ---------- Gaming ---------- */
@@ -231,6 +235,7 @@
       renderQuick();
       renderFoot();
       paintBackgroundLabel();
+      AegisBackdrop.apply(settings.background);
     });
   })();
 })();

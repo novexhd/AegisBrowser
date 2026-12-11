@@ -14,7 +14,9 @@ body {
   height: 100%;
   gap: 10px;
   padding: 10px 10px 12px;
-  background: rgba(7, 11, 19, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 28%),
+    rgba(6, 10, 18, 0.58);
 }
 
 /* ---------- Kopf ---------- */
@@ -97,17 +99,21 @@ body {
 .app-icon {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 13px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: #fff;
   background:
-    linear-gradient(150deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.02)),
-    var(--c, #3b82f6);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    linear-gradient(150deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.03)),
+    color-mix(in srgb, var(--c, #3b82f6) 30%, rgba(8, 13, 23, 0.55));
+  border: 1px solid color-mix(in srgb, var(--c, #3b82f6) 26%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    0 9px 20px rgba(0, 0, 0, 0.25),
+    0 0 18px color-mix(in srgb, var(--c, #3b82f6) 16%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
 }
 
 .app-name {
@@ -120,14 +126,14 @@ body {
 }
 
 .note {
-  padding: 11px 12px;
-  border-radius: 14px;
-  border: 1px dashed var(--line-strong);
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
   color: var(--muted-2);
   font-size: 11.5px;
   line-height: 1.5;
 }
-.note strong { color: var(--muted); font-weight: 600; }
 
 /* ---------- Medien ---------- */
 
