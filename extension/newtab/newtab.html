@@ -21,37 +21,74 @@
         <img src="../icons/aegis-32.png" alt="" width="24" height="24">
         <span>Aegis</span>
       </div>
-      <button class="glass-btn" id="btn-drawer" aria-label="Einstellungen" title="Einstellungen">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-          <path d="M4 8h16M4 16h16"></path>
-          <circle cx="10" cy="8" r="2.2" fill="currentColor" stroke="none"></circle>
-          <circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"></circle>
-        </svg>
-      </button>
+      <div class="top-actions">
+        <button class="glass-btn wide" id="btn-edit" title="Kacheln verschieben">Bearbeiten</button>
+        <button class="glass-btn" id="btn-drawer" aria-label="Einstellungen" title="Einstellungen">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M4 8h16M4 16h16"></path>
+            <circle cx="10" cy="8" r="2.2" fill="currentColor" stroke="none"></circle>
+            <circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <main class="layout">
-      <section class="hero">
-        <span class="greeting" id="greeting">Guten Abend</span>
-        <h1 class="clock" id="clock-time">--:--</h1>
-        <span class="date" id="clock-date"></span>
-      </section>
+    <main class="grid">
+      <div class="col-left">
+        <section class="card clock-card">
+          <span class="greeting" id="greeting">Guten Abend</span>
+          <b class="clock" id="clock-time">--:--</b>
+          <span class="date" id="clock-date"></span>
+        </section>
 
-      <form class="search" id="search">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-          <circle cx="11" cy="11" r="6.5"></circle>
-          <path d="M16 16l4.5 4.5"></path>
-        </svg>
-        <input id="search-input" placeholder="Suchen oder Adresse eingeben" autocomplete="off" spellcheck="false">
-        <kbd>Enter</kbd>
-      </form>
+        <section class="card status-card" id="server-card">
+          <div class="card-head">
+            <h2>Systemstatus</h2>
+            <span class="badge" id="srv-state"><span class="dot"></span><span id="srv-state-text">nicht verbunden</span></span>
+          </div>
+          <p class="host" id="srv-host">Noch keine Verbindung</p>
 
-      <nav class="quick" id="quick" aria-label="Schnellstart"></nav>
+          <div class="rings">
+            <div class="ring" id="ring-cpu">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="track" cx="32" cy="32" r="26"></circle>
+                <circle class="value" id="srv-cpu-ring" cx="32" cy="32" r="26"></circle>
+              </svg>
+              <b id="srv-cpu">–</b>
+              <span>CPU</span>
+            </div>
+            <div class="ring" id="ring-ram">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="track" cx="32" cy="32" r="26"></circle>
+                <circle class="value" id="srv-mem-ring" cx="32" cy="32" r="26"></circle>
+              </svg>
+              <b id="srv-mem">–</b>
+              <span>RAM</span>
+            </div>
+          </div>
 
-      <div class="tiles" id="tiles" aria-label="Dienste"></div>
+          <div class="facts">
+            <div class="fact"><span>Temperatur</span><b id="srv-temp">–</b></div>
+            <div class="fact"><span>Uptime</span><b id="srv-uptime">–</b></div>
+          </div>
 
-      <div class="cards">
-        <section class="card media">
+          <div class="disk">
+            <div class="disk-top"><span>Speicher</span><b id="srv-disk">–</b></div>
+            <div class="bar"><i id="srv-disk-bar"></i></div>
+          </div>
+
+          <div class="net">
+            <span>Netzwerk</span>
+            <b id="srv-net">–</b>
+          </div>
+
+          <div class="status-foot">
+            <button class="link" id="srv-refresh">Aktualisieren</button>
+            <span class="tiny muted" id="srv-note">Adresse in den Einstellungen eintragen</span>
+          </div>
+        </section>
+
+        <section class="card media-card">
           <div class="card-head">
             <h2>Spotify</h2>
             <span class="badge" id="m-state"><span class="dot"></span><span id="m-state-text">bereit</span></span>
@@ -79,42 +116,32 @@
             </div>
           </div>
         </section>
+      </div>
 
-        <section class="card server" id="server-card">
+      <div class="col-right">
+        <form class="search" id="search">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="11" cy="11" r="6.5"></circle>
+            <path d="M16 16l4.5 4.5"></path>
+          </svg>
+          <input id="search-input" placeholder="Suchen oder Adresse eingeben" autocomplete="off" spellcheck="false">
+          <kbd>Enter</kbd>
+        </form>
+
+        <nav class="quick" id="quick" aria-label="Schnellstart"></nav>
+
+        <section class="card apps-card">
           <div class="card-head">
-            <h2>Server</h2>
-            <span class="badge" id="srv-state"><span class="dot"></span><span id="srv-state-text">nicht verbunden</span></span>
+            <h2>Apps</h2>
+            <span class="edit-hint" id="edit-hint" hidden>Zum Sortieren ziehen <button class="x" id="edit-done" aria-label="Bearbeiten beenden">✕</button></span>
           </div>
-          <div class="server-host" id="srv-host">Noch keine Verbindung</div>
-
-          <div class="meters">
-            <div class="meter">
-              <div class="meter-top"><span>CPU</span><b id="srv-cpu">–</b></div>
-              <div class="bar"><i id="srv-cpu-bar"></i></div>
-            </div>
-            <div class="meter">
-              <div class="meter-top"><span>RAM</span><b id="srv-mem">–</b></div>
-              <div class="bar"><i id="srv-mem-bar"></i></div>
-            </div>
-            <div class="meter">
-              <div class="meter-top"><span>Speicher</span><b id="srv-disk">–</b></div>
-              <div class="bar"><i id="srv-disk-bar"></i></div>
-            </div>
-          </div>
-
-          <div class="server-foot">
-            <span class="fact"><span>Temp</span><b id="srv-temp">–</b></span>
-            <span class="fact"><span>Uptime</span><b id="srv-uptime">–</b></span>
-            <span class="fact"><span>Traffic</span><b id="srv-net">–</b></span>
-            <button class="link" id="srv-refresh">Aktualisieren</button>
-          </div>
-          <p class="tiny muted" id="srv-note">Adresse in den Einstellungen eintragen</p>
+          <div class="tiles" id="tiles" aria-label="Apps"></div>
         </section>
       </div>
     </main>
 
     <footer class="foot">
-      <span>Aegis 0.3.0</span>
+      <span>Aegis 0.4.0</span>
       <span id="foot-state">lokal · ohne Werbung</span>
     </footer>
   </div>
@@ -167,7 +194,7 @@
 
     <section class="drawer-block">
       <h3>Server</h3>
-      <p class="tiny muted">Glances auf CasaOS. Adresse und Passwort stehen in den Einstellungen.</p>
+      <p class="tiny muted">CasaOS oder Glances. Adresse und Login stehen in den Einstellungen.</p>
       <div class="row-buttons">
         <button class="btn" id="open-settings">Alle Einstellungen</button>
       </div>

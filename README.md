@@ -13,20 +13,24 @@
 
 ## Status
 
-**Version 0.3.0.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
+**Version 0.4.0.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
 (Firefox Developer Edition 163) getestet. Die Erweiterung ist dauerhaft aktiv,
 auch ohne Signatur und ohne `about:debugging`.
 
-Was Aegis 0.3.0 mitbringt:
+Was Aegis 0.4.0 mitbringt:
 
 - eigener Browserlauf unter `%LOCALAPPDATA%\Aegis\browser` – der normale Firefox
   und sein Profil bleiben unangetastet
-- neue Startseite: ruhiges Hintergrundbild, große Uhr, Glas-Suche, einheitliche
-  Kacheln, Spotify- und Server-Karte
+- neue Startseite im CasaOS-Glas: Hintergrundbild, Uhr, Ringe für CPU und RAM,
+  Suche und große Kacheln mit den echten App-Symbolen
+- Bearbeitungsmodus für die Kacheln: verschieben wie auf einem Handy-Startbildschirm
+- schwebende Seitenleiste: Apps öffnen sich im Panel, nicht in einem Tab
+- Server-Widget: liest die CasaOS-Schnittstelle mit deinem CasaOS-Login und
+  findet Glances auf Port 61208, wenn es läuft
 - Erweiterung dauerhaft geladen, ohne Signatur und ohne Entwicklerwerkzeuge
 - Verknüpfungen auf Desktop und im Startmenü, Autostart über den Task-Manager
-- Taskleiste: Aegis aus dem Startmenü anheften, dann startet immer das Aegis-Profil
-- Gaming-Modus, Sicherung, Server-Widget (Glances)
+- Taskleiste: Aegis starten und das laufende Symbol anheften
+- Gaming-Modus, Sicherung, Server-Widget (CasaOS oder Glances)
 
 Die Startseite ist die Aegis-Startseite, nicht die Firefox-Startseite.
 Firefox-typische Willkommensseiten und Werbe-Kacheln sind im Aegis-Profil abgeschaltet.
@@ -53,15 +57,39 @@ und Internet für den einmaligen Download. Administratorrechte sind nicht nötig
 Wenn 7-Zip fehlt: [7-zip.org](https://7-zip.org/) installieren und `Install.bat`
 erneut ausführen.
 
+**Kein Selbst-Update:** Der Aegis-Browserlauf aktualisiert sich nicht selbst.
+Ein abgebrochenes Update kann den Programmordner unvollständig lassen. Neue
+Versionen kommen über `Install.bat`; das Skript sichert das Profil zuerst.
+
 **SmartScreen:** Der Browserlauf ist eine veränderte Kopie und nicht signiert.
 Falls Windows beim ersten Start fragt: „Weitere Informationen“ → „Trotzdem ausführen“.
 Der Installer selbst ändert keine Dateien in `C:\Program Files`.
 
 ### Taskleiste
 
-Aegis starten, dann im **Startmenü** `Aegis` rechtsklicken → **An Taskleiste anheften**.
-So bleibt das Profil beim Start erhalten. Nicht die laufende `firefox.exe` anheften,
-sonst startet das normale Firefox-Profil.
+Windows 11 hat „An Taskleiste anheften“ für Verknüpfungen und für das Startmenü
+abgeschafft. Das Anheften des **laufenden** Fensters geht weiter:
+
+1. Aegis über `Aegis.lnk` starten (Desktop oder Startmenü).
+2. Mit der rechten Maustaste auf das Aegis-Symbol in der Taskleiste.
+3. **An Taskleiste anheften** wählen.
+
+Danach startet Aegis aus der Taskleiste mit dem richtigen Profil. Das Symbol
+bleibt auch nach einem Neustart dort.
+
+Wichtig: Nicht die `firefox.exe` im Browserlauf anheften. Dann fehlt die Profil-Angabe
+und es startet das normale Firefox-Profil.
+
+### Seitenleiste
+
+Der Knopf mit dem Aegis-Schild rechts in der Leiste öffnet die schwebende Seitenleiste.
+Links stehen die Apps. Ein Klick öffnet die App **im Panel**, nicht in einem Tab.
+Nochmal klicken auf den Knopf schließt das Panel.
+
+### Kacheln bearbeiten
+
+Oben rechts auf **Bearbeiten** klicken. Die Kacheln wackeln leicht, lassen sich mit
+der Maus verschieben und mit dem ✕ ausblenden. **Fertig** beendet den Modus.
 
 ### Autostart
 
@@ -116,7 +144,7 @@ löschen und `Install.bat` erneut ausführen. Anleitung:
 3. **Arbeitsbereiche fehlen noch.** Tab-Gruppen sind in Firefox nativ, werden aber nicht
    synchronisiert. Ein Arbeitsbereichs-Konzept folgt in Etappe 4.
 4. **`userChrome.css` ist nicht offiziell.** Nach Firefox-Updates können Selektoren brechen.
-   In 0.3.0 gestaltet `userChrome.css` nur noch die Leisten. Die Dienste stehen auf der
+   In 0.4.0 gestaltet `userChrome.css` nur noch die Leisten. Die Dienste stehen auf der
    Startseite, eine eigene Seitenleiste gibt es nicht mehr.
 5. **Der Browserlauf ist eine Kopie.** Er aktualisiert sich über Firefox selbst. Wenn ein
    Update die Oberfläche bricht, hilft ein erneuter Lauf von `Install.bat`.
@@ -167,7 +195,7 @@ extension/
 öffnen (`shared/demo.js` füllt Beispieldaten ein). Nur für die Optik, nicht für echte Tests.
 
 **XPI bauen:** `powershell -ExecutionPolicy Bypass -File scripts\build-xpi.ps1`
-Die Datei landet in `dist\aegis-0.3.0.xpi`.
+Die Datei landet in `dist\aegis-0.4.0.xpi`.
 
 **Icons neu bauen:** `node scripts/make-icons.mjs`
 

@@ -1,13 +1,27 @@
-/* Aegis – Kacheln auf dem neuen Tab.
-   Alle Kacheln sind gleich groß. Ziehen ändert die Reihenfolge, alles wird gespeichert. */
+/* Aegis – Apps auf der Startseite.
+   Jede App zeigt ihr eigenes Symbol. "Bearbeiten" schaltet das Verschieben ein. */
 
 var AegisTiles = (() => {
   const grid = document.getElementById("tiles");
   let settings = null;
   let dragIndex = null;
+  let editing = false;
 
   function appById(id) {
     return (settings.apps || []).find((a) => a.id === id);
+  }
+
+  /* Echtes App-Symbol laden. Wenn es fehlt, bleibt der Buchstabe. */
+  function loadIcon(app, img, letter) {
+    const src = AegisUtil.appIcon(app);
+    if (!src) {
+      letter.style.background = app.color || "#3b82f6";
+      return;
+    }
+    if (app.mono) img.classList.add("mono");
+    img.addEventListener("load", () => img.classList.add("ready"), { once: true });
+    img.addEventListener("error", () => { img.remove(); letter.style.background = app.color || "#3b82f6"; }, { once: true });
+    img.src = src;
   }
 
   function createTile(tile, index) {
@@ -17,34 +31,44 @@ var AegisTiles = (() => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tile";
-    button.style.setProperty("--c", app.color || "#3b82f6");
-    button.draggable = true;
     button.dataset.index = String(index);
-    button.title = app.name;
+    button.title = editing ? app.name + " verschieben" : app.name + " öffnen";
+    button.draggable = editing;
 
-    const icon = document.createElement("span");
-    icon.className = "tile-icon";
-    icon.textContent = (app.letter || app.name[0] || "?").toUpperCase();
+    const wrap = document.createElement("span");
+    wrap.className = "icon-wrap";
 
-    const foot = document.createElement("span");
-    foot.className = "tile-foot";
+    const img = document.createElement("img");
+    img.alt = "";
+    const letter = document.createElement("span");
+    letter.className = "letter";
+    letter.textContent = (app.letter || app.name[0] || "?").toUpperCase();
+    wrap.append(img, letter);
+    loadIcon(app, img, letter);
+
     const name = document.createElement("span");
-    name.className = "tile-name";
+    name.className = "name";
     name.textContent = app.name;
-    const host = document.createElement("span");
-    host.className = "tile-host";
-    try { host.textContent = new URL(app.url).host; } catch (e) { host.textContent = app.url; }
-    foot.append(name, host);
 
-    button.append(icon, foot);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove";
+    remove.textContent = "✕";
+    remove.title = app.name + " ausblenden";
+    remove.addEventListener("click", (event) => {
+      event.stopPropagation();
+      hide(index);
+    });
+
+    button.append(wrap, name, remove);
 
     button.addEventListener("click", () => {
-      if (dragIndex !== null) return;
+      if (editing || dragIndex !== null) return;
       location.href = app.url;
     });
 
-    /* Ziehen und ablegen */
     button.addEventListener("dragstart", (event) => {
+      if (!editing) return;
       dragIndex = index;
       button.classList.add("dragging");
       event.dataTransfer.effectAllowed = "move";
@@ -56,11 +80,13 @@ var AegisTiles = (() => {
       grid.querySelectorAll(".drop-target").forEach((el) => el.classList.remove("drop-target"));
     });
     button.addEventListener("dragover", (event) => {
+      if (!editing) return;
       event.preventDefault();
       button.classList.add("drop-target");
     });
     button.addEventListener("dragleave", () => button.classList.remove("drop-target"));
     button.addEventListener("drop", async (event) => {
+      if (!editing) return;
       event.preventDefault();
       button.classList.remove("drop-target");
       if (dragIndex === null || dragIndex === index) return;
@@ -78,12 +104,26 @@ var AegisTiles = (() => {
     render();
   }
 
+  /* Kachel ausblenden. Der Dienst bleibt in den Einstellungen. */
+  async function hide(index) {
+    const tiles = settings.tiles.slice();
+    tiles.splice(index, 1);
+    settings = await AegisPrefs.set({ tiles });
+    render();
+  }
+
   function render() {
     grid.textContent = "";
     (settings.tiles || []).forEach((tile, index) => {
       const el = createTile(tile, index);
       if (el) grid.appendChild(el);
     });
+  }
+
+  function setEdit(on) {
+    editing = !!on;
+    grid.classList.toggle("edit", editing);
+    render();
   }
 
   async function init() {
@@ -98,5 +138,5 @@ var AegisTiles = (() => {
     });
   }
 
-  return { init, render, get settings() { return settings; } };
+  return { init, render, setEdit, get editing() { return editing; } };
 })();

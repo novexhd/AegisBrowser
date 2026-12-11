@@ -21,7 +21,7 @@ Hake ab, was funktioniert. Notiere bei Fehlern die Version und was du gesehen ha
   dein normales Firefox bleibt zu.
 - [ ] `about:support` zeigt als Profilordner `...\Aegis\profile` und als
   Programmordner `...\Aegis\browser`.
-- [ ] Taskleiste: Startmenü → `Aegis` rechtsklicken → „An Taskleiste anheften“.
+- [ ] Taskleiste: Aegis starten → Rechtsklick auf das Symbol in der Taskleiste → „An Taskleiste anheften“.
   *Erwartet:* Schild-Icon, nicht das Firefox-Logo. Danach startet die angeheftete
   Verknüpfung wieder das Aegis-Profil (`about:support` prüfen).
 - [ ] Autostart: Task-Manager → Start-Apps zeigt „Aegis“. Ausschalten, neu anmelden:
@@ -75,7 +75,7 @@ Seit 0.3.0 gibt es keine eigene Seitenleiste mehr. Der Abschnitt entfällt.
 
 Voraussetzung: `docs/SERVER.md` ist erledigt.
 
-- [ ] Einstellungen → Adresse, Benutzer, Passwort → „Verbindung testen“ zeigt „Glances 4.5.9“.
+- [ ] Einstellungen → Adresse, Benutzer, Passwort → „Verbindung testen“ zeigt „CasaOS“ oder „Glances API 4“.
 - [ ] Neuer Tab: CPU, RAM, Speicher, Temperatur, Uptime, Traffic erscheinen.
 - [ ] Werte passen zu `htop` bzw. `glances` auf dem Server (Toleranz 1–2 Sekunden).
 - [ ] Container stoppen (`docker compose stop`) → Widget zeigt **Offline**, letzte Werte grau.

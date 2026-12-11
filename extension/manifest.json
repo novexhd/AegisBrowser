@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Aegis",
   "short_name": "Aegis",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Aegis: ruhige Glas-Startseite mit Uhr, Diensten, Mediensteuerung und Server-Widget.",
   "author": "novexhd",
   "browser_specific_settings": {

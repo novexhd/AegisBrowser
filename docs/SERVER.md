@@ -1,7 +1,42 @@
 # Server: was du machen musst
 
 Ziel: Aegis zeigt CPU, RAM, Speicher, Temperatur, Uptime und Traffic deines
-Ubuntu-Servers. Quelle ist Glances 4.5.9 in Docker auf CasaOS.
+Ubuntu-Servers.
+
+Aegis fragt zwei Quellen in dieser Reihenfolge:
+
+1. **CasaOS selbst** – die Adresse der CasaOS-Oberfläche mit deinem CasaOS-Login.
+   Das braucht keinen Docker-Container und keine weitere Einrichtung.
+2. **Glances** – läuft es auf Port 61208, nutzt Aegis diese Werte.
+
+Am einfachsten trägst du in den Einstellungen nur `http://SERVER-IP/#/`,
+Benutzer und Passwort von CasaOS ein und klickst auf „Verbindung testen“.
+
+## CasaOS direkt (ohne Glances)
+
+Aegis meldet sich an `POST /v1/users/login` an und liest danach
+`GET /v1/sys/utilization`. Darin steht CPU mit Temperatur, Arbeitsspeicher,
+Netzwerkkarten und der Speicher unter `sys_disk`. Der Token wird sechs Stunden
+im Profil gehalten und nur für diese Adresse verwendet.
+
+Wer die API selbst prüfen will:
+
+```bash
+curl -s -X POST -H "Content-Type: application/json" \
+  -d '{"username":"DEINUSER","password":"DEINPASSWORT"}' \
+  http://SERVER-IP/v1/users/login
+# Antwort: data.token.access_token
+
+curl -s -H "Authorization: DEINTOKEN" http://SERVER-IP/v1/sys/utilization
+```
+
+Der Header ist das nackte Token, **ohne** `Bearer`. Ältere CasaOS-Versionen
+haben keinen `/v1/sys/disk`; der Speicher kommt dann aus `sys_disk` in der
+Nutzungsantwort. Fehlt beides, lässt Aegis die Speicherzeile weg.
+
+## Glances (genauer)
+
+Quelle ist Glances 4.5.9 in Docker auf CasaOS.
 
 **Wichtig:** Glances 5.0.0 ist seit Dezember 2026 da, hat aber eine neue API
 (`/api/5`) und ein neues Datenmodell. Aegis nutzt bewusst **4.5.9** und `/api/4`.

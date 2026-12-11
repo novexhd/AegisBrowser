@@ -1,47 +1,50 @@
-# Optionaler Schritt 1c: echte Seiten im Panel
+# Schwebende Seitenleiste (fx-autoconfig)
 
-**Nicht enthalten.** Aegis 0.2 funktioniert ohne. Dieser Schritt ist die einzige Möglichkeit,
-ChatGPT, Gmail, WhatsApp oder Spotify **im** Panel anzuzeigen statt in einem Tab.
+**In Aegis 0.4.0 enthalten.** Der Installer richtet fx-autoconfig im eigenen
+Aegis-Browserlauf ein. Der normale Firefox bleibt unberührt.
 
-## Warum es nicht ohne geht
+## Wozu
 
 Web-Erweiterungen dürfen keine fremde Seite einbetten, wenn die Seite es verbietet.
-ChatGPT, Gmail, WhatsApp, Spotify und Instagram senden `X-Frame-Options` oder
-`frame-ancestors`. Ein `<iframe>` bleibt leer.
+ChatGPT, Gmail, WhatsApp und Instagram senden `X-Frame-Options` oder `frame-ancestors`.
+Ein `<iframe>` bleibt leer.
 
-Ein `<browser>`-Element auf Chrome-Ebene darf es. Dafür braucht Firefox Code außerhalb
-der Erweiterung: `fx-autoconfig` lädt eine JavaScript-Datei im Browser-Kontext.
+Ein `<browser>`-Element auf Browser-Ebene darf es. Deshalb läuft die Seitenleiste als
+kleines Skript im Browser-Kontext: `profile/chrome/JS/aegis-sidebar.uc.js`.
 
-## Was dafür nötig ist
+## Wie es funktioniert
 
-1. `fx-autoconfig` von MrOtherGuy (MPL-2.0) herunterladen.
-2. Dateien aus `program/` in den Firefox-Programmordner kopieren (Adminrechte):
-   `defaults/pref/config-prefs.js` und `config.js`.
-3. Im Aegis-Profil: `chrome/scripts/boot.sys.mjs`, `utils.sys.mjs`, `fs.sys.mjs`.
-4. Ein eigenes Skript `chrome/scripts/aegis-panel.uc.js`, das ein `<browser>`-Element
-   in ein schwebendes Panel setzt und die Seite lädt.
+1. Der Installer kopiert `autoconfig/program/config.js` und
+   `autoconfig/program/defaults/pref/config-prefs.js` in den Aegis-Browserlauf
+   (`%LOCALAPPDATA%\Aegis\browser`).
+2. Firefox lädt dadurch `chrome/utils/boot.sys.mjs` aus dem Profil.
+3. Der Loader startet alle `.uc.js`-Dateien aus `profile/chrome/JS/`.
+4. `aegis-sidebar.uc.js` baut das Panel: links eine Spalte mit den App-Symbolen,
+   daneben eine echte Seite. Der Knopf mit dem Aegis-Schild rechts in der Leiste
+   öffnet und schließt das Panel.
+
+## Grenzen
+
+- Das Panel lädt die Seite direkt. Einloggen funktioniert, weil es ein echter Browser ist.
+- Die App-Liste im Panel steht im Skript. Änderungen an der Startseite ändern das Panel nicht.
+- Kein Tab, keine Sync-Einträge, keine Werbeblocker-Erweiterung im Panel.
 
 ## Risiken
 
-- Programmordner wird verändert. Das gilt für **alle** Profile dieser Installation.
-- Voller Browser-Kontext: Das Skript kann alles. Ein Fehler kann Firefox unbrauchbar machen.
-- Firefox-Updates können die internen Schnittstellen ändern. Danach startet Firefox
-  eventuell mit Fehlern, bis die Dateien entfernt sind.
-- Nicht signierbar, nicht auf AMO, nicht für andere zum Installieren.
-- Nach jeder Firefox-Hauptversion erneut prüfen.
+- Der Programmordner des Aegis-Browserlaufs wird verändert.
+- Voller Browser-Kontext: Ein Fehler im Skript kann den Start stören.
+- Firefox-Updates können interne Schnittstellen ändern.
+- Nur der Aegis-Browserlauf ist betroffen, nie ein normaler Firefox.
 
 ## Rückweg
 
-1. Firefox schließen.
-2. `config.js` und `defaults/pref/config-prefs.js` aus dem Programmordner löschen.
-3. Ordner `chrome/scripts/` im Profil löschen.
-4. Firefox starten. Aegis läuft ohne Panel weiter.
+1. Aegis schließen.
+2. `config.js` und `defaults\pref\config-prefs.js` aus `%LOCALAPPDATA%\Aegis\browser` löschen.
+3. `profile/chrome/utils` und `profile/chrome/JS` im Aegis-Profil löschen.
+4. Aegis starten. Alles andere läuft weiter.
 
-## Empfehlung
+## Herkunft
 
-Erst Etappe 1 ohne diesen Schritt testen. Wenn das Panel und Spotify stabil laufen,
-Schritt 1c als eigenes Experiment auf einem zweiten Profil bauen. Nicht im Alltagsprofil
-anfangen.
-
-Ich baue diesen Schritt erst, wenn du ihn ausdrücklich freigibst. Er ist bewusst nicht
-Teil von Version 0.2.
+`profile/chrome/utils/` und `autoconfig/program/` stammen von
+[fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) von MrOtherGuy,
+Lizenz MPL-2.0. Die Lizenz liegt unter `autoconfig/LICENSE-fx-autoconfig`.

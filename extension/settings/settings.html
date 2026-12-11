@@ -15,7 +15,7 @@
         <img src="../icons/aegis-48.png" alt="" width="34" height="34">
         <div>
           <h1>Aegis</h1>
-          <p class="tiny muted">Einstellungen · Version 0.3.0</p>
+          <p class="tiny muted">Einstellungen · Version 0.4.0</p>
         </div>
       </div>
       <div class="head-actions">
@@ -27,17 +27,19 @@
     <!-- Server -->
     <section class="card block">
       <div class="block-head">
-        <h2>Server (Glances)</h2>
+        <h2>Server (CasaOS oder Glances)</h2>
         <span class="badge" id="server-badge"><span class="dot"></span><span id="server-badge-text">nicht getestet</span></span>
       </div>
       <p class="tiny muted">
-        Glances 4.5.x mit API 4. Adresse z. B. <code>http://192.168.1.10:61208</code> oder über Tailscale.
+        Einfach die CasaOS-Adresse und dein CasaOS-Login eintragen, zum Beispiel
+        <code>http://192.168.1.10/#/</code>. Aegis nutzt dann die CasaOS-Schnittstelle.
+        Läuft stattdessen Glances, findet Aegis das auch: Port 61208 wird selbst probiert.
         Das Passwort bleibt lokal in Firefox und steht in keiner Sicherung.
       </p>
 
       <div class="grid2">
         <label class="field">Adresse
-          <input id="srv-url" placeholder="http://casaos.local:61208">
+          <input id="srv-url" placeholder="casaos.local">
         </label>
         <label class="field">Benutzer
           <input id="srv-user" placeholder="glances">
@@ -143,7 +145,7 @@
     <section class="card block">
       <div class="block-head"><h2>Über Aegis</h2></div>
       <p class="tiny muted">
-        Aegis 0.3.0 · Lizenz MPL-2.0 · kein Fork von Firefox.
+        Aegis 0.4.0 · Lizenz MPL-2.0 · kein Fork von Firefox.
         Keine Werbung, keine Telemetrie, keine fremden Logos.
       </p>
       <div class="row-buttons">

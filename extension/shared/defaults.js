@@ -1,20 +1,20 @@
 /* Aegis – Standardwerte und kleine Helfer.
    Diese Datei wird vom Hintergrund und von allen Seiten geladen. */
 
-var AEGIS_VERSION = "0.3.0";
+var AEGIS_VERSION = "0.4.0";
 
 /* Alle Einstellungen liegen in einem Objekt im lokalen Speicher. */
 var AEGIS_DEFAULT = {
   schema: 2,
   apps: [
-    { id: "chatgpt",   name: "ChatGPT",   url: "https://chatgpt.com/",          color: "#10a37f", letter: "C" },
-    { id: "claude",    name: "Claude",    url: "https://claude.ai/",             color: "#d97757", letter: "C" },
-    { id: "gmail",     name: "Gmail",     url: "https://mail.google.com/",       color: "#ea4335", letter: "G" },
-    { id: "whatsapp",  name: "WhatsApp",  url: "https://web.whatsapp.com/",      color: "#25d366", letter: "W" },
-    { id: "spotify",   name: "Spotify",   url: "https://open.spotify.com/",      color: "#1db954", letter: "S" },
-    { id: "tiktok",    name: "TikTok",    url: "https://www.tiktok.com/",        color: "#ff2d55", letter: "T" },
-    { id: "instagram", name: "Instagram", url: "https://www.instagram.com/",     color: "#e1306c", letter: "I" },
-    { id: "casaos",    name: "CasaOS",    url: "http://casaos.local/",           color: "#67e8f9", letter: "C" }
+    { id: "chatgpt",   name: "ChatGPT",   url: "https://chatgpt.com/",      color: "#10a37f", letter: "C", icon: "../assets/apps/chatgpt.png" },
+    { id: "claude",    name: "Claude",    url: "https://claude.ai/",         color: "#d97757", letter: "C", icon: "../assets/apps/anthropic.svg" },
+    { id: "gmail",     name: "Gmail",     url: "https://mail.google.com/",   color: "#ea4335", letter: "G", icon: "../assets/apps/gmail.svg" },
+    { id: "whatsapp",  name: "WhatsApp",  url: "https://web.whatsapp.com/",  color: "#25d366", letter: "W", icon: "../assets/apps/whatsapp.svg" },
+    { id: "spotify",   name: "Spotify",   url: "https://open.spotify.com/",  color: "#1db954", letter: "S", icon: "../assets/apps/spotify.svg" },
+    { id: "tiktok",    name: "TikTok",    url: "https://www.tiktok.com/",    color: "#ff2d55", letter: "T", icon: "../assets/apps/tiktok.svg" },
+    { id: "instagram", name: "Instagram", url: "https://www.instagram.com/", color: "#e1306c", letter: "I", icon: "../assets/apps/instagram.svg" },
+    { id: "casaos",    name: "CasaOS",    url: "http://casaos.local/",       color: "#67e8f9", letter: "C", icon: "../assets/apps/casaos.png" }
   ],
   quickstart: ["whatsapp", "gmail", "tiktok", "instagram"],
   tiles: [
@@ -83,6 +83,13 @@ var AegisUtil = {
       (a) => a && typeof a.id === "string" && typeof a.url === "string" && /^https?:\/\//i.test(a.url)
     );
     if (merged.apps.length === 0) merged.apps = base.apps;
+
+    /* Bekannte Dienste bekommen ihr echtes Symbol, auch nach einem Update. */
+    merged.apps = merged.apps.map((app) => {
+      const known = base.apps.find((b) => b.id === app.id);
+      if (!known) return app;
+      return { ...app, icon: app.icon || known.icon, mono: app.mono === undefined ? !!known.mono : app.mono };
+    });
 
     /* Kacheln: nur bekannte Dienste, alle gleich groß. */
     if (!Array.isArray(merged.tiles)) merged.tiles = base.tiles;
@@ -162,6 +169,17 @@ var AegisUtil = {
     try {
       const u = new URL(url);
       return u.protocol === "http:" || u.protocol === "https:" ? u.href : "";
+    } catch (e) {
+      return "";
+    }
+  },
+
+  /* Symbol für eine App: eigenes Bild, sonst das Favicon der Seite. */
+  appIcon(app) {
+    if (app && app.icon) return app.icon;
+    try {
+      const host = new URL(app.url).host;
+      return "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=128";
     } catch (e) {
       return "";
     }

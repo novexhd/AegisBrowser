@@ -53,12 +53,23 @@
       button.type = "button";
       button.className = "chip";
 
-      const dot = document.createElement("span");
-      dot.className = "dot-app";
-      dot.style.setProperty("--c", app.color || "#3b82f6");
-      dot.textContent = (app.letter || app.name[0] || "?").toUpperCase();
+      const img = document.createElement("img");
+      img.alt = "";
+      const fallback = document.createElement("span");
+      fallback.className = "chip-letter";
+      fallback.textContent = (app.letter || app.name[0] || "?").toUpperCase();
 
-      button.append(dot, document.createTextNode(app.name));
+      const src = AegisUtil.appIcon(app);
+      if (!src) {
+        img.remove();
+      } else {
+        if (app.mono) img.classList.add("mono");
+        img.addEventListener("load", () => fallback.remove(), { once: true });
+        img.addEventListener("error", () => img.remove(), { once: true });
+        img.src = src;
+      }
+
+      button.append(img, fallback, document.createTextNode(app.name));
       button.addEventListener("click", () => {
         if (app.id === "spotify") browser.runtime.sendMessage({ type: "media:show" });
         else location.href = app.url;
@@ -90,6 +101,19 @@
   }
 
   $("#btn-drawer").addEventListener("click", openDrawer);
+
+  /* ---------- Bearbeiten (Kacheln verschieben) ---------- */
+
+  function setEdit(on) {
+    const button = $("#btn-edit");
+    button.classList.toggle("on", on);
+    button.textContent = on ? "Fertig" : "Bearbeiten";
+    $("#edit-hint").hidden = !on;
+    AegisTiles.setEdit(on);
+  }
+
+  $("#btn-edit").addEventListener("click", () => setEdit(!AegisTiles.editing));
+  $("#edit-done").addEventListener("click", () => setEdit(false));
   $("#drawer-close").addEventListener("click", closeDrawer);
   $("#scrim").addEventListener("click", closeDrawer);
   document.addEventListener("keydown", (event) => {

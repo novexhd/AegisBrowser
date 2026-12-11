@@ -12,6 +12,11 @@
 // Eigene CSS-Dateien erlauben.
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 
+/* fx-autoconfig: schwebende Seitenleiste.
+   Der Hinweis beim ersten Start wird übersprungen, Updates werden nicht geprüft. */
+user_pref("userChromeJS.firstRunShown", true);
+user_pref("userChromeJS.updates.update-check.enabled", false);
+
 // Eine signierte Erweiterung im eigenen Profil sofort aktivieren.
 user_pref("extensions.autoDisableScopes", 0);
 
@@ -123,5 +128,11 @@ user_pref("extensions.activeThemeID", "firefox-compact-dark@mozilla.org");
 
 /* ---------- Updates ---------- */
 
-// Firefox darf sich selbst aktualisieren. Vorher sichert das Skript.
-user_pref("app.update.auto", true);
+/* Kein Selbst-Update des Aegis-Browserlaufs.
+   Ein Update, das im Hintergrund laeuft und abgebrochen wird, laesst den
+   Programmordner unvollstaendig zurueck. Aegis aktualisiert deshalb nur
+   ueber Install.bat: das Skript sichert zuerst und tauscht dann den Lauf. */
+user_pref("app.update.auto", false);
+user_pref("app.update.enabled", false);
+user_pref("app.update.background.enabled", false);
+user_pref("app.update.service.enabled", false);

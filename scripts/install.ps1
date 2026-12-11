@@ -226,6 +226,53 @@ function Install-Runtime([string]$target) {
   Remove-Item $setup -Force -ErrorAction SilentlyContinue
 }
 
+function Set-ShortcutAppId([string]$path, [string]$appId) {
+  # Eigene Kennung in der Verknuepfung. Windows zeigt Aegis dann als
+  # eigenen Eintrag in der Taskleiste und nicht als Firefox.
+  if (-not ("AegisShortcut" -as [type])) {
+    Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+[ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IPropertyStore {
+  uint GetCount(out uint cProps);
+  uint GetAt(uint iProp, out PROPERTYKEY pkey);
+  uint GetValue(ref PROPERTYKEY key, out PROPVARIANT pv);
+  uint SetValue(ref PROPERTYKEY key, ref PROPVARIANT pv);
+  uint Commit();
+}
+[StructLayout(LayoutKind.Sequential, Pack = 4)]
+struct PROPERTYKEY { public Guid fmtid; public uint pid; }
+[StructLayout(LayoutKind.Explicit)]
+struct PROPVARIANT {
+  [FieldOffset(0)] public ushort vt;
+  [FieldOffset(8)] public IntPtr p;
+}
+public static class AegisShortcut {
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+  static extern void SHGetPropertyStoreFromParsingName(string path, IntPtr bag, int flags, ref Guid riid,
+      [MarshalAs(UnmanagedType.Interface)] out IPropertyStore store);
+  public static void SetAppId(string path, string appId) {
+    Guid iid = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99");
+    IPropertyStore store;
+    SHGetPropertyStoreFromParsingName(path, IntPtr.Zero, 2, ref iid, out store);
+    PROPERTYKEY key = new PROPERTYKEY();
+    key.fmtid = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3");
+    key.pid = 5;
+    PROPVARIANT pv = new PROPVARIANT();
+    pv.vt = 31;
+    pv.p = Marshal.StringToCoTaskMemUni(appId);
+    store.SetValue(ref key, ref pv);
+    store.Commit();
+    Marshal.FreeCoTaskMem(pv.p);
+    Marshal.ReleaseComObject(store);
+  }
+}
+"@
+  }
+  try { [AegisShortcut]::SetAppId($path, $appId) } catch { }
+}
+
 function New-AegisShortcut([string]$path, $browser) {
   $shell = New-Object -ComObject WScript.Shell
   $sc = $shell.CreateShortcut($path)
@@ -235,6 +282,7 @@ function New-AegisShortcut([string]$path, $browser) {
   $sc.IconLocation = (Join-Path $installRoot "aegis.ico") + ",0"
   $sc.Description = "Aegis Browser"
   $sc.Save()
+  Set-ShortcutAppId $path "Aegis.Browser"
 }
 
 function Remove-AegisShortcut([string]$path) {
@@ -335,6 +383,22 @@ if ($browser) {
       }
     }
   }
+}
+
+Write-Step "Schwebende Seitenleiste"
+# Die Seitenleiste braucht Code im Browserlauf: fx-autoconfig (MPL-2.0).
+# Das betrifft nur den Aegis-Browserlauf, nie den normalen Firefox.
+$autoconfig = Join-Path $root "autoconfig\program"
+if ($usingRuntime -and (Test-Path (Join-Path $autoconfig "config.js"))) {
+  Copy-Item (Join-Path $autoconfig "config.js") $runtimeDir -Force
+  $prefDst = Join-Path $runtimeDir "defaults\pref"
+  New-Item -ItemType Directory -Path $prefDst -Force | Out-Null
+  Copy-Item (Join-Path $autoconfig "defaults\pref\config-prefs.js") $prefDst -Force
+  Write-Ok "Apps öffnen sich im Panel statt in einem Tab"
+} elseif ($usingRuntime) {
+  Write-Warn "autoconfig-Dateien fehlen. Die Seitenleiste bleibt aus."
+} else {
+  Write-Host "   Nur mit eigenem Browserlauf (-NoRuntime gesetzt)."
 }
 
 if ($old -and $old.version -and $old.version -ne $version) {
@@ -440,7 +504,7 @@ Write-Host "Dein normales Firefox-Profil wurde nicht angefasst."
 if (-not $NoShortcut -and -not $NoAutostart) {
   Write-Host "Autostart: eingerichtet. Abschalten im Task-Manager unter Start-Apps."
 }
-Write-Host "Taskleiste: Startmenue -> Aegis rechtsklicken -> 'An Taskleiste anheften'."
+Write-Host "Taskleiste: Aegis starten, dann Rechtsklick auf das Symbol in der Taskleiste -> An Taskleiste anheften."
 Write-Host "Entfernen: Uninstall.bat"
 
 if (-not $NoLaunch -and -not $opened) {

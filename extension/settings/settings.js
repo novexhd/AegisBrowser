@@ -70,13 +70,19 @@
 
     if (res && res.ok) {
       badge.className = "badge ok";
-      $("#server-badge-text").textContent = "Glances " + res.version;
-      $("#srv-result").textContent = "Verbindung steht. Glances meldet Version " + res.version + ".";
+      $("#server-badge-text").textContent = "online";
+      /* Die funktionierende Adresse übernehmen, damit sie gespeichert bleibt. */
+      if (res.base) {
+        $("#srv-url").value = res.base;
+        await saveServer();
+      }
+      $("#srv-result").textContent = "Verbindung steht." +
+        (res.provider ? " " + res.provider + "." : "") +
+        " Adresse: " + res.base + (res.host ? " · " + res.host : "");
     } else {
       badge.className = "badge bad";
       $("#server-badge-text").textContent = "Fehler";
-      $("#srv-result").textContent = "Keine Verbindung: " + ((res && res.error) || "unbekannter Fehler") +
-        ". Prüfe Adresse, Benutzer, Passwort und das Heimnetz.";
+      $("#srv-result").textContent = "Keine Verbindung: " + ((res && res.error) || "unbekannter Fehler");
     }
   });
 

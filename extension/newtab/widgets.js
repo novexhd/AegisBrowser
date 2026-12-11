@@ -1,4 +1,4 @@
-/* Aegis – Widgets auf dem neuen Tab: Spotify, Server, Hintergrund. */
+/* Aegis – Spotify und Server auf der Startseite. */
 
 var AegisMediaWidget = (() => {
   const art = document.getElementById("m-art");
@@ -73,23 +73,27 @@ var AegisServerWidget = (() => {
 
   const els = {
     cpu: document.getElementById("srv-cpu"),
-    cpuBar: document.getElementById("srv-cpu-bar"),
+    cpuRing: document.getElementById("srv-cpu-ring"),
     mem: document.getElementById("srv-mem"),
-    memBar: document.getElementById("srv-mem-bar"),
+    memRing: document.getElementById("srv-mem-ring"),
     disk: document.getElementById("srv-disk"),
     diskBar: document.getElementById("srv-disk-bar"),
     temp: document.getElementById("srv-temp"),
     uptime: document.getElementById("srv-uptime"),
     net: document.getElementById("srv-net")
   };
+  const ringCpu = document.getElementById("ring-cpu");
+  const ringRam = document.getElementById("ring-ram");
 
+  const LENGTH = 2 * Math.PI * 26;
   let timer = null;
   let interval = 10;
 
-  function setBar(el, percent) {
-    const p = Math.max(0, Math.min(100, percent || 0));
-    el.style.width = p + "%";
-    el.parentElement.classList.toggle("hot", p >= 85);
+  /* Ring füllen: 0 % = leer, 100 % = voll. */
+  function setRing(circle, box, percent) {
+    const p = Math.max(0, Math.min(100, Number(percent) || 0));
+    circle.style.strokeDashoffset = String(LENGTH * (1 - p / 100));
+    if (box) box.classList.toggle("hot", p >= 85);
   }
 
   function paint(res) {
@@ -108,42 +112,41 @@ var AegisServerWidget = (() => {
 
     host.textContent = (d.host || "CasaOS") + (d.os ? " · " + d.os : "");
     els.cpu.textContent = Math.round(d.cpu) + " %";
-    setBar(els.cpuBar, d.cpu);
+    setRing(els.cpuRing, ringCpu, d.cpu);
 
     els.mem.textContent = Math.round(d.mem.percent) + " %";
-    setBar(els.memBar, d.mem.percent);
+    setRing(els.memRing, ringRam, d.mem.percent);
     els.mem.title = AegisUtil.bytes(d.mem.used) + " von " + AegisUtil.bytes(d.mem.total);
 
     if (d.disk) {
       els.disk.textContent = Math.round(d.disk.percent) + " %";
-      setBar(els.diskBar, d.disk.percent);
-      els.disk.title = AegisUtil.bytes(d.disk.used) + " von " + AegisUtil.bytes(d.disk.total) + " (" + (d.disk.mount || "") + ")";
+      els.diskBar.style.width = Math.max(0, Math.min(100, d.disk.percent)) + "%";
+      els.diskBar.parentElement.classList.toggle("hot", d.disk.percent >= 85);
+      els.disk.title = AegisUtil.bytes(d.disk.used) + " von " + AegisUtil.bytes(d.disk.total);
     } else {
       els.disk.textContent = "–";
-      setBar(els.diskBar, 0);
+      els.diskBar.style.width = "0%";
     }
 
     els.temp.textContent = d.temp ? Math.round(d.temp.value) + " °C" : "–";
-    els.temp.title = d.temp ? d.temp.label : "Kein Sensor gefunden";
+    els.temp.title = d.temp ? d.temp.label : "";
     els.uptime.textContent = d.uptime ? AegisUtil.uptime(d.uptime) : "–";
     els.uptime.title = d.uptime || "";
-    /* Zwei Zeilen, damit der Wert auch in der schmalen Spalte passt. */
+
     if (d.net) {
       els.net.replaceChildren(
         document.createTextNode("↓ " + AegisUtil.rate(d.net.rx)),
         document.createElement("br"),
         document.createTextNode("↑ " + AegisUtil.rate(d.net.tx))
       );
-      els.net.title = "Download " + AegisUtil.rate(d.net.rx) + " · Upload " + AegisUtil.rate(d.net.tx);
     } else {
       els.net.textContent = "–";
-      els.net.title = "";
     }
 
     const ts = d.ts || Date.now();
     note.textContent = online
-      ? (res.cached ? "Letzter Stand " + AegisUtil.ago(ts) : "Aktualisiert " + AegisUtil.ago(ts))
-      : "Offline · letzter Stand " + AegisUtil.ago(ts);
+      ? (res.cached ? "Stand " + AegisUtil.ago(ts) : "Aktualisiert " + AegisUtil.ago(ts))
+      : "Offline · Stand " + AegisUtil.ago(ts);
   }
 
   async function refresh(force) {
@@ -195,20 +198,16 @@ var AegisBackdrop = (() => {
     if (type === "image" && settings.image) {
       image.src = settings.image;
       image.classList.add("ready");
-      veil.style.opacity = "";
     } else if (type === "video" && settings.video) {
       video.src = settings.video;
       video.classList.add("ready");
       const p = video.play();
       if (p && p.catch) p.catch(() => {});
-      veil.style.opacity = "";
     }
 
-    veil.classList.toggle("on", type !== "gradient");
-    veil.style.background = "rgba(4, 7, 13, " + Math.min(80, Math.max(0, Number(settings.dim) || 0)) / 100 + ")";
+    veil.style.background = "rgba(8, 10, 22, " + Math.min(80, Math.max(0, Number(settings.dim) || 0)) / 100 + ")";
   }
 
-  /* Video anhalten, wenn der Tab nicht sichtbar ist. */
   document.addEventListener("visibilitychange", () => {
     if (!settings || settings.type !== "video") return;
     if (document.hidden) video.pause();
