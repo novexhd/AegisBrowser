@@ -1,11 +1,11 @@
 /* Aegis – Standardwerte und kleine Helfer.
    Diese Datei wird vom Hintergrund und von allen Seiten geladen. */
 
-var AEGIS_VERSION = "0.2.3";
+var AEGIS_VERSION = "0.3.0";
 
 /* Alle Einstellungen liegen in einem Objekt im lokalen Speicher. */
 var AEGIS_DEFAULT = {
-  schema: 1,
+  schema: 2,
   apps: [
     { id: "chatgpt",   name: "ChatGPT",   url: "https://chatgpt.com/",          color: "#10a37f", letter: "C" },
     { id: "claude",    name: "Claude",    url: "https://claude.ai/",             color: "#d97757", letter: "C" },
@@ -18,16 +18,16 @@ var AEGIS_DEFAULT = {
   ],
   quickstart: ["whatsapp", "gmail", "tiktok", "instagram"],
   tiles: [
-    { app: "chatgpt",   w: 1, h: 1 },
-    { app: "claude",    w: 1, h: 1 },
-    { app: "gmail",     w: 1, h: 1 },
-    { app: "whatsapp",  w: 1, h: 1 },
-    { app: "spotify",   w: 1, h: 1 },
-    { app: "tiktok",    w: 1, h: 1 },
-    { app: "instagram", w: 1, h: 1 },
-    { app: "casaos",    w: 1, h: 1 }
+    { app: "chatgpt" },
+    { app: "claude" },
+    { app: "gmail" },
+    { app: "whatsapp" },
+    { app: "spotify" },
+    { app: "tiktok" },
+    { app: "instagram" },
+    { app: "casaos" }
   ],
-  background: { type: "image", image: "../assets/wallpaper.jpg", video: "", dim: 44 },
+  background: { type: "image", image: "../assets/wallpaper.jpg", video: "", dim: 34 },
   server: { url: "", user: "", pass: "", intervalSec: 10 },
   media: { hideSpotify: true },
   gaming: { active: false },
@@ -56,6 +56,56 @@ var AegisUtil = {
       out[key] = bothObjects ? AegisUtil.merge(oldValue, newValue) : newValue;
     }
     return out;
+  },
+
+  /* Gespeicherte Einstellungen prüfen und reparieren.
+     Alte oder kaputte Daten dürfen die Startseite nie leer machen. */
+  normalize(stored) {
+    const base = AegisUtil.clone(AEGIS_DEFAULT);
+    const data = stored && typeof stored === "object" && !Array.isArray(stored) ? stored : {};
+    const merged = AegisUtil.merge(base, data);
+
+    /* Altes Schema: Layout und Dienste neu aufbauen. Server-Zugang bleibt. */
+    if (Number(merged.schema) !== AEGIS_DEFAULT.schema) {
+      merged.apps = base.apps;
+      merged.tiles = base.tiles;
+      merged.quickstart = base.quickstart;
+      merged.background = base.background;
+      merged.gaming = base.gaming;
+      merged.media = base.media;
+      merged.appearance = base.appearance;
+    }
+    merged.schema = AEGIS_DEFAULT.schema;
+
+    /* Dienste: nur Einträge mit id und http(s)-Adresse. */
+    if (!Array.isArray(merged.apps)) merged.apps = base.apps;
+    merged.apps = merged.apps.filter(
+      (a) => a && typeof a.id === "string" && typeof a.url === "string" && /^https?:\/\//i.test(a.url)
+    );
+    if (merged.apps.length === 0) merged.apps = base.apps;
+
+    /* Kacheln: nur bekannte Dienste, alle gleich groß. */
+    if (!Array.isArray(merged.tiles)) merged.tiles = base.tiles;
+    merged.tiles = merged.tiles
+      .filter((t) => t && typeof t.app === "string")
+      .map((t) => ({ app: t.app }))
+      .filter((t) => merged.apps.some((a) => a.id === t.app));
+    if (merged.tiles.length === 0) merged.tiles = base.tiles;
+
+    /* Schnellstart: nur bekannte Dienste. */
+    if (!Array.isArray(merged.quickstart)) merged.quickstart = base.quickstart;
+    merged.quickstart = merged.quickstart.filter((id) => merged.apps.some((a) => a.id === id));
+
+    /* Hintergrund und Server immer als Objekt. */
+    if (!merged.background || typeof merged.background !== "object") merged.background = base.background;
+    if (!["image", "video", "gradient"].includes(merged.background.type)) merged.background.type = "image";
+    if (!Number.isFinite(Number(merged.background.dim))) merged.background.dim = base.background.dim;
+
+    if (!merged.server || typeof merged.server !== "object") merged.server = base.server;
+    if (!merged.media || typeof merged.media !== "object") merged.media = base.media;
+    if (!merged.gaming || typeof merged.gaming !== "object") merged.gaming = base.gaming;
+
+    return merged;
   },
 
   /* 1536 -> "1,5 GB" */

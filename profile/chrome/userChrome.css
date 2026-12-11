@@ -9,4 +9,4 @@
  */
 
 @import url("aegis/theme.css");
-@import url("aegis/sidebar.css");
+/* Seitenleiste bleibt im Firefox-Standard. */

@@ -13,11 +13,11 @@
 
 ## Status
 
-**Version 0.2.3.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
+**Version 0.3.0.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
 (Firefox Developer Edition 163) getestet. Die Erweiterung ist dauerhaft aktiv,
 auch ohne Signatur und ohne `about:debugging`.
 
-Was Aegis 0.2.3 mitbringt:
+Was Aegis 0.3.0 mitbringt:
 
 - eigener Browserlauf unter `%LOCALAPPDATA%\Aegis\browser` – der normale Firefox
   und sein Profil bleiben unangetastet
@@ -116,7 +116,8 @@ löschen und `Install.bat` erneut ausführen. Anleitung:
 3. **Arbeitsbereiche fehlen noch.** Tab-Gruppen sind in Firefox nativ, werden aber nicht
    synchronisiert. Ein Arbeitsbereichs-Konzept folgt in Etappe 4.
 4. **`userChrome.css` ist nicht offiziell.** Nach Firefox-Updates können Selektoren brechen.
-   Der Schalter `aegis.sidebar.overlay` in `about:config` schaltet das schwebende Panel ab.
+   In 0.3.0 gestaltet `userChrome.css` nur noch die Leisten. Die Dienste stehen auf der
+   Startseite, eine eigene Seitenleiste gibt es nicht mehr.
 5. **Der Browserlauf ist eine Kopie.** Er aktualisiert sich über Firefox selbst. Wenn ein
    Update die Oberfläche bricht, hilft ein erneuter Lauf von `Install.bat`.
 
@@ -127,7 +128,7 @@ löschen und `Install.bat` erneut ausführen. Anleitung:
 | Ordner | Inhalt |
 |---|---|
 | `profile/` | Vorlage für das Aegis-Profil: `userChrome.css`, `userContent.css`, `user.js` |
-| `extension/` | Die WebExtension: Seitenleiste, neuer Tab, Einstellungen, Inhalts-Skripte |
+| `extension/` | Die WebExtension: neuer Tab, Einstellungen, Inhalts-Skripte |
 | `assets/` | Logo (SVG), Icons (PNG, ICO), Hintergrundbild |
 | `scripts/` | PowerShell: installieren, deinstallieren, sichern, XPI bauen |
 | `config/glances/` | Docker-Compose und Konfiguration für den Server |
@@ -156,7 +157,6 @@ extension/
 ├─ manifest.json
 ├─ shared/        Standardwerte, Speicher, Demo-Modus, gemeinsames CSS
 ├─ background/    Einstellungen, Glances, Spotify-Tab, Sicherung, Router
-├─ sidebar/       Seitenleiste
 ├─ newtab/        Startseite mit Kacheln und Widgets
 ├─ settings/      Einstellungen
 ├─ content/       Spotify-Steuerung, Gaming-Modus auf Webseiten
@@ -167,7 +167,7 @@ extension/
 öffnen (`shared/demo.js` füllt Beispieldaten ein). Nur für die Optik, nicht für echte Tests.
 
 **XPI bauen:** `powershell -ExecutionPolicy Bypass -File scripts\build-xpi.ps1`
-Die Datei landet in `dist\aegis-0.2.3.xpi`.
+Die Datei landet in `dist\aegis-0.3.0.xpi`.
 
 **Icons neu bauen:** `node scripts/make-icons.mjs`
 

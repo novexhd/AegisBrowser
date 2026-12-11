@@ -7,13 +7,13 @@ var AegisStore = (() => {
   async function get() {
     if (cache) return cache;
     const raw = await browser.storage.local.get(KEY);
-    cache = AegisUtil.merge(AegisUtil.clone(AEGIS_DEFAULT), raw[KEY] || {});
+    cache = AegisUtil.normalize(raw[KEY]);
     return cache;
   }
 
   async function set(patch) {
     const current = await get();
-    const next = AegisUtil.merge(current, patch);
+    const next = AegisUtil.normalize(AegisUtil.merge(current, patch));
     cache = next;
     await browser.storage.local.set({ [KEY]: next });
     return next;

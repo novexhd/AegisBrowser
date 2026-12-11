@@ -1,6 +1,6 @@
 # Signatur (optional)
 
-**Standard bei Aegis 0.2.3:** Der Installer richtet einen eigenen Browserlauf ein
+**Standard bei Aegis 0.3.0:** Der Installer richtet einen eigenen Browserlauf ein
 (Firefox Developer Edition). Darin läuft die Erweiterung dauerhaft, ohne Signatur.
 Du musst nichts weiter tun.
 
@@ -32,10 +32,10 @@ nicht im öffentlichen Add-on-Katalog. Das ist kostenlos und einmal pro Version 
    Firefox-Konto anmelden.
 2. **Submit a New Add-on** wählen.
 3. Bei der Verteilung **On your own site** (unlisted) wählen.
-4. Die Datei `dist\aegis-0.2.3.xpi` hochladen.
+4. Die Datei `dist\aegis-0.3.0.xpi` hochladen.
 5. Mozilla prüft die Datei automatisch und signiert sie.
 6. Die signierte XPI herunterladen.
-7. Sie als `dist\aegis-0.2.3-signed.xpi` speichern.
+7. Sie als `dist\aegis-0.3.0-signed.xpi` speichern.
 8. `Install.bat` erneut ausführen.
 
 Der Installer erkennt die Signatur an `META-INF` in der XPI und kopiert sie

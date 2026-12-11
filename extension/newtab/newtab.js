@@ -6,16 +6,24 @@
   const MAX_VIDEO = 40 * 1024 * 1024;
 
   let settings = null;
-  let gaming = false;
   let lastFocus = null;
+
+  /* Jeder Schritt läuft einzeln. Ein Fehler darf die Seite nicht leer machen. */
+  function step(name, fn) {
+    try {
+      fn();
+    } catch (err) {
+      console.warn("Aegis:", name, err);
+    }
+  }
 
   /* ---------- Uhr ---------- */
 
   function tick() {
     const now = new Date();
-    const hour = now.getHours();
     $("#clock-time").textContent = now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
     $("#clock-date").textContent = now.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
+    const hour = now.getHours();
     $("#greeting").textContent = hour < 11 ? "Guten Morgen" : hour < 18 ? "Guten Tag" : "Guten Abend";
   }
 
@@ -25,7 +33,10 @@
     event.preventDefault();
     const q = $("#search-input").value.trim();
     if (!q) return;
-    location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+    const isUrl = /^(https?:\/\/|[\w-]+\.[a-z]{2,})(\/|$)/i.test(q);
+    location.href = isUrl
+      ? (/^https?:\/\//i.test(q) ? q : "https://" + q)
+      : "https://duckduckgo.com/?q=" + encodeURIComponent(q);
   });
 
   /* ---------- Schnellstart ---------- */
@@ -33,9 +44,11 @@
   function renderQuick() {
     const nav = $("#quick");
     nav.textContent = "";
-    for (const id of settings.quickstart) {
-      const app = settings.apps.find((a) => a.id === id);
+    const ids = Array.isArray(settings.quickstart) ? settings.quickstart : [];
+    for (const id of ids) {
+      const app = (settings.apps || []).find((a) => a.id === id);
       if (!app) continue;
+
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chip";
@@ -55,8 +68,8 @@
   }
 
   function renderFoot() {
-    $("#foot-addons").textContent =
-      settings.apps.length + " Dienste · " + settings.tiles.length + " Kacheln";
+    const count = (settings.tiles || []).length;
+    $("#foot-state").textContent = "lokal · " + count + " Dienste · ohne Werbung";
   }
 
   /* ---------- Schublade ---------- */
@@ -92,12 +105,12 @@
   }
 
   function paintBackgroundLabel() {
-    const bg = settings.background;
-    const isDefault = bg && bg.type === "image" && bg.image === AEGIS_DEFAULT.background.image;
-    const label = !bg || bg.type === "gradient" ? "Verlauf"
-      : isDefault ? "Aegis-Hintergrund"
-      : bg.type === "image" ? "Eigenes Bild" : "Eigenes Video";
-    $("#bg-current").textContent = label;
+    const bg = settings.background || {};
+    const isDefault = bg.type === "image" && bg.image === AEGIS_DEFAULT.background.image;
+    $("#bg-current").textContent =
+      bg.type === "gradient" ? "Verlauf"
+        : isDefault ? "Aegis-Hintergrund"
+          : bg.type === "image" ? "Eigenes Bild" : "Eigenes Video";
   }
 
   function readFile(input, maxBytes) {
@@ -122,9 +135,8 @@
     try {
       const data = await readFile(event.target, MAX_IMAGE);
       if (!data) return;
-      const next = await AegisPrefs.set({ background: { ...settings.background, type: "image", image: data } });
-      settings = next;
-      rememberBackground(next.background);
+      settings = await AegisPrefs.set({ background: { ...settings.background, type: "image", image: data } });
+      rememberBackground(settings.background);
       $("#bg-hint").textContent = "Bild gespeichert. Es bleibt lokal.";
     } catch (err) {
       $("#bg-hint").textContent = err.message;
@@ -135,9 +147,8 @@
     try {
       const data = await readFile(event.target, MAX_VIDEO);
       if (!data) return;
-      const next = await AegisPrefs.set({ background: { ...settings.background, type: "video", video: data } });
-      settings = next;
-      rememberBackground(next.background);
+      settings = await AegisPrefs.set({ background: { ...settings.background, type: "video", video: data } });
+      rememberBackground(settings.background);
       $("#bg-hint").textContent = "Video gespeichert. Es läuft stumm und hält an, wenn der Tab unsichtbar ist.";
     } catch (err) {
       $("#bg-hint").textContent = err.message;
@@ -145,52 +156,51 @@
   });
 
   $("#bg-reset").addEventListener("click", async () => {
-    const next = await AegisPrefs.set({ background: AegisUtil.clone(AEGIS_DEFAULT.background) });
-    settings = next;
-    rememberBackground(next.background);
+    settings = await AegisPrefs.set({ background: AegisUtil.clone(AEGIS_DEFAULT.background) });
+    rememberBackground(settings.background);
     $("#bg-hint").textContent = "Aegis-Hintergrund ist wieder aktiv.";
   });
 
   /* ---------- Gaming ---------- */
 
-  function paintGaming() {
-    $("#btn-gaming").classList.toggle("on", gaming);
-    $("#gaming-label").textContent = gaming ? "Gaming-Modus an" : "Gaming-Modus";
-  }
-
-  async function toggleGaming(enable) {
-    const res = await browser.runtime.sendMessage({ type: "gaming:run", enable });
-    gaming = !!(res && res.active);
-    paintGaming();
-    $("#gaming-result").textContent = res && res.ok
-      ? (gaming
+  $("#gaming-run").addEventListener("click", async () => {
+    const button = $("#gaming-run");
+    button.disabled = true;
+    try {
+      const res = await browser.runtime.sendMessage({ type: "gaming:run", enable: true });
+      $("#gaming-result").textContent = res && res.ok
         ? res.discarded + " Tabs entladen, " + res.calmed + " Seiten beruhigt. Spotify bleibt an."
-        : "Gaming-Modus aus. Seiten laufen wieder normal.")
-      : "Das hat nicht funktioniert.";
-  }
-
-  $("#btn-gaming").addEventListener("click", () => toggleGaming(!gaming));
-  $("#gaming-run").addEventListener("click", () => toggleGaming(true));
+        : "Das hat nicht funktioniert.";
+    } catch (err) {
+      $("#gaming-result").textContent = "Das hat nicht funktioniert.";
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   /* ---------- Spotify-Tab ---------- */
 
   $("#spotify-show").addEventListener("click", () => browser.runtime.sendMessage({ type: "media:show" }));
   $("#spotify-hide").addEventListener("click", async () => {
-    const s = await browser.runtime.sendMessage({ type: "media:state" });
-    if (s && s.tabId) {
-      await browser.runtime.sendMessage({ type: "media:hide", tabId: s.tabId });
-    }
-    $("#gaming-result").textContent = "";
+    try {
+      const s = await browser.runtime.sendMessage({ type: "media:state" });
+      if (s && s.tabId) await browser.runtime.sendMessage({ type: "media:hide", tabId: s.tabId });
+      $("#gaming-result").textContent = "";
+    } catch (err) { /* Nichts zu tun. */ }
   });
 
   /* ---------- Sicherung ---------- */
 
   $("#backup-now").addEventListener("click", async () => {
     $("#backup-result").textContent = "Sicherung wird erstellt …";
-    const res = await browser.runtime.sendMessage({ type: "backup:create" });
-    $("#backup-result").textContent = res && res.ok
-      ? "Gespeichert: " + res.name + " (" + Math.round(res.bytes / 1024) + " KB, " + res.addons + " Add-ons)."
-      : "Sicherung fehlgeschlagen.";
+    try {
+      const res = await browser.runtime.sendMessage({ type: "backup:create" });
+      $("#backup-result").textContent = res && res.ok
+        ? "Gespeichert: " + res.name + " (" + Math.round(res.bytes / 1024) + " KB, " + res.addons + " Add-ons)."
+        : "Sicherung fehlgeschlagen.";
+    } catch (err) {
+      $("#backup-result").textContent = "Sicherung fehlgeschlagen.";
+    }
   });
 
   $("#open-settings").addEventListener("click", () => browser.runtime.openOptionsPage());
@@ -200,24 +210,24 @@
   (async () => {
     settings = await AegisPrefs.get();
 
-    tick();
-    setInterval(tick, 15000);
-    renderQuick();
-    renderFoot();
-    paintBackgroundLabel();
-    AegisBackdrop.apply(settings.background);
+    step("Uhr", () => {
+      tick();
+      setInterval(tick, 15000);
+    });
+    step("Suche fokussieren", () => {
+      if (!document.hasFocus()) return;
+      $("#search-input").focus({ preventScroll: true });
+    });
+    step("Schnellstart", renderQuick);
+    step("Fuß", renderFoot);
+    step("Hintergrund", () => {
+      paintBackgroundLabel();
+      AegisBackdrop.apply(settings.background);
+    });
 
     await AegisTiles.init();
     AegisMediaWidget.start();
     AegisServerWidget.start();
-
-    try {
-      const state = await browser.runtime.sendMessage({ type: "gaming:state" });
-      gaming = !!(state && state.active);
-    } catch (e) {
-      gaming = false;
-    }
-    paintGaming();
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
@@ -231,11 +241,13 @@
 
     browser.storage.onChanged.addListener((changes, area) => {
       if (area !== "local" || !changes.settings) return;
-      settings = AegisUtil.merge(AegisUtil.clone(AEGIS_DEFAULT), changes.settings.newValue || {});
-      renderQuick();
-      renderFoot();
-      paintBackgroundLabel();
-      AegisBackdrop.apply(settings.background);
+      settings = AegisUtil.normalize(changes.settings.newValue || {});
+      step("Schnellstart", renderQuick);
+      step("Fuß", renderFoot);
+      step("Hintergrund", () => {
+        paintBackgroundLabel();
+        AegisBackdrop.apply(settings.background);
+      });
     });
   })();
 })();

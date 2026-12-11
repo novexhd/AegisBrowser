@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="newtab.css">
 </head>
 <body>
-  <div class="backdrop" id="backdrop">
+  <div class="backdrop">
     <img id="bg-image" alt="">
     <video id="bg-video" muted loop playsinline></video>
     <div class="veil" id="veil"></div>
@@ -18,55 +18,39 @@
   <div class="page">
     <header class="topbar">
       <div class="brand">
-        <img src="../icons/aegis-32.png" alt="" width="26" height="26">
-        <span class="brand-name">Aegis</span>
-        <span class="badge">0.2.3</span>
+        <img src="../icons/aegis-32.png" alt="" width="24" height="24">
+        <span>Aegis</span>
       </div>
-
-      <div class="top-actions">
-        <button class="gaming-btn" id="btn-gaming" title="Gaming-Modus ein- oder ausschalten">
-          <span class="dot"></span><span id="gaming-label">Gaming-Modus</span>
-        </button>
-        <button class="icon-btn glass" id="btn-drawer" aria-label="Schnelleinstellungen" title="Schnelleinstellungen">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7">
-            <path d="M4 6h16M4 12h16M4 18h16"></path>
-            <circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"></circle>
-            <circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"></circle>
-            <circle cx="8" cy="18" r="2" fill="currentColor" stroke="none"></circle>
-          </svg>
-        </button>
-      </div>
+      <button class="glass-btn" id="btn-drawer" aria-label="Einstellungen" title="Einstellungen">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M4 8h16M4 16h16"></path>
+          <circle cx="10" cy="8" r="2.2" fill="currentColor" stroke="none"></circle>
+          <circle cx="15" cy="16" r="2.2" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </button>
     </header>
 
-    <div class="hero">
-      <span class="greeting" id="greeting">Guten Abend</span>
-      <div class="clock">
-        <b id="clock-time">--:--</b>
-        <span id="clock-date"></span>
-      </div>
-    </div>
-
     <main class="layout">
-      <section class="main">
-        <form class="search" id="search">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="11" cy="11" r="6.5"></circle>
-            <path d="M16 16l4.5 4.5"></path>
-          </svg>
-          <input id="search-input" placeholder="Suchen mit DuckDuckGo" autocomplete="off" spellcheck="false">
-          <kbd>Enter</kbd>
-        </form>
-
-        <nav class="quick" id="quick" aria-label="Schnellstart"></nav>
-
-        <div class="section-head">
-          <h2>Dienste</h2>
-          <span class="section-note">Ziehen zum Sortieren</span>
-        </div>
-        <div class="tiles" id="tiles" aria-label="Kacheln"></div>
+      <section class="hero">
+        <span class="greeting" id="greeting">Guten Abend</span>
+        <h1 class="clock" id="clock-time">--:--</h1>
+        <span class="date" id="clock-date"></span>
       </section>
 
-      <aside class="aside">
+      <form class="search" id="search">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="M16 16l4.5 4.5"></path>
+        </svg>
+        <input id="search-input" placeholder="Suchen oder Adresse eingeben" autocomplete="off" spellcheck="false">
+        <kbd>Enter</kbd>
+      </form>
+
+      <nav class="quick" id="quick" aria-label="Schnellstart"></nav>
+
+      <div class="tiles" id="tiles" aria-label="Dienste"></div>
+
+      <div class="cards">
         <section class="card media">
           <div class="card-head">
             <h2>Spotify</h2>
@@ -81,18 +65,18 @@
               <b id="m-title">Nicht gestartet</b>
               <span id="m-artist">Klick auf Play startet Spotify.</span>
             </div>
-          </div>
-          <div class="media-controls">
-            <button class="icon-btn" data-cmd="prev" title="Zurück" aria-label="Zurück">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"></path></svg>
-            </button>
-            <button class="play" id="m-playpause" data-cmd="playpause" title="Play" aria-label="Play oder Pause">
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" id="m-pp-icon"><path d="M8 5v14l11-7z"></path></svg>
-            </button>
-            <button class="icon-btn" data-cmd="next" title="Weiter" aria-label="Weiter">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l9-7z"></path></svg>
-            </button>
-            <button class="btn ghost small" id="m-open">Im Tab öffnen</button>
+            <div class="media-controls">
+              <button class="ctrl" data-cmd="prev" title="Zurück" aria-label="Zurück">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"></path></svg>
+              </button>
+              <button class="play" id="m-playpause" data-cmd="playpause" title="Play" aria-label="Play oder Pause">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="m-pp-icon"><path d="M8 5v14l11-7z"></path></svg>
+              </button>
+              <button class="ctrl" data-cmd="next" title="Weiter" aria-label="Weiter">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l9-7z"></path></svg>
+              </button>
+              <button class="link" id="m-open">Im Tab öffnen</button>
+            </div>
           </div>
         </section>
 
@@ -101,7 +85,7 @@
             <h2>Server</h2>
             <span class="badge" id="srv-state"><span class="dot"></span><span id="srv-state-text">nicht verbunden</span></span>
           </div>
-          <div class="server-host" id="srv-host">CasaOS · Glances</div>
+          <div class="server-host" id="srv-host">Noch keine Verbindung</div>
 
           <div class="meters">
             <div class="meter">
@@ -118,33 +102,29 @@
             </div>
           </div>
 
-          <div class="facts">
-            <div><span>Temperatur</span><b id="srv-temp">–</b></div>
-            <div><span>Uptime</span><b id="srv-uptime">–</b></div>
-            <div><span>Traffic</span><b id="srv-net">–</b></div>
-          </div>
-
           <div class="server-foot">
+            <span class="fact"><span>Temp</span><b id="srv-temp">–</b></span>
+            <span class="fact"><span>Uptime</span><b id="srv-uptime">–</b></span>
+            <span class="fact"><span>Traffic</span><b id="srv-net">–</b></span>
             <button class="link" id="srv-refresh">Aktualisieren</button>
-            <span class="tiny muted" id="srv-note">Glances nicht eingerichtet</span>
           </div>
+          <p class="tiny muted" id="srv-note">Adresse in den Einstellungen eintragen</p>
         </section>
-      </aside>
+      </div>
     </main>
 
     <footer class="foot">
-      <span>Aegis 0.2.3 · lokal, ohne Werbung, ohne Telemetrie</span>
-      <span class="tiny" id="foot-addons">–</span>
+      <span>Aegis 0.3.0</span>
+      <span id="foot-state">lokal · ohne Werbung</span>
     </footer>
   </div>
 
-  <!-- Schnelleinstellungen -->
   <div class="scrim" id="scrim"></div>
-  <aside class="drawer" id="drawer" aria-label="Schnelleinstellungen">
+  <aside class="drawer" id="drawer" aria-label="Einstellungen">
     <div class="drawer-head">
       <h2>Einstellungen</h2>
-      <button class="icon-btn" id="drawer-close" aria-label="Schließen">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      <button class="glass-btn" id="drawer-close" aria-label="Schließen">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
 

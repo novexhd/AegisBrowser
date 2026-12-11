@@ -39,7 +39,7 @@ var AegisMediaWidget = (() => {
   function start() {
     if (timer) return;
     poll();
-    timer = setInterval(poll, 1500);
+    timer = setInterval(poll, 4000);
   }
 
   function stop() {
@@ -185,19 +185,19 @@ var AegisBackdrop = (() => {
   let settings = null;
 
   function apply(background) {
-    settings = background;
-    const type = background.type || "gradient";
+    settings = background || {};
+    const type = settings.type || "gradient";
 
     image.classList.remove("ready");
     video.classList.remove("ready");
     video.pause();
 
-    if (type === "image" && background.image) {
-      image.src = background.image;
+    if (type === "image" && settings.image) {
+      image.src = settings.image;
       image.classList.add("ready");
       veil.style.opacity = "";
-    } else if (type === "video" && background.video) {
-      video.src = background.video;
+    } else if (type === "video" && settings.video) {
+      video.src = settings.video;
       video.classList.add("ready");
       const p = video.play();
       if (p && p.catch) p.catch(() => {});
@@ -205,7 +205,7 @@ var AegisBackdrop = (() => {
     }
 
     veil.classList.toggle("on", type !== "gradient");
-    veil.style.background = "rgba(4, 7, 13, " + Math.min(80, Math.max(0, Number(background.dim) || 0)) / 100 + ")";
+    veil.style.background = "rgba(4, 7, 13, " + Math.min(80, Math.max(0, Number(settings.dim) || 0)) / 100 + ")";
   }
 
   /* Video anhalten, wenn der Tab nicht sichtbar ist. */

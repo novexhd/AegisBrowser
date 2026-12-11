@@ -34,11 +34,6 @@
     return Promise.resolve({ ok: false, error: "Unbekannte Nachricht: " + type });
   });
 
-  /* Werkzeugleisten-Knopf öffnet und schließt die Seitenleiste. */
-  browser.browserAction.onClicked.addListener(() => {
-    browser.sidebarAction.toggle();
-  });
-
   /* Beim Start: versteckten Spotify-Tab wiederherstellen. */
   async function bootstrap() {
     try {

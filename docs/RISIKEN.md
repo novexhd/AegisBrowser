@@ -4,12 +4,13 @@ Kurz, ehrlich, mit Gegenmaßnahme.
 
 ## 1. userChrome.css ist nicht offiziell
 
-Firefox darf Selektoren jederzeit ändern. Besonders die Seitenleiste wurde 2025/2026 umgebaut
-(`#sidebar-main`, `#sidebar-panel-header`, `#sidebar-container`).
+Firefox darf Selektoren jederzeit ändern. Besonders die Leisten wurden 2025/2026 umgebaut.
 
-- Folge: Das Panel schwebt nicht mehr, oder die Leiste sieht falsch aus.
-- Gegenmaßnahme: `aegis.sidebar.overlay` = `false` schaltet nur das schwebende Panel ab.
-  `@import` in `userChrome.css` auskommentieren schaltet alles ab. Firefox startet weiter.
+- Folge: Tabs oder Adressleiste sehen nach einem Firefox-Update anders aus.
+- Gegenmaßnahme: `@import` in `userChrome.css` auskommentieren und Firefox neu starten.
+  Aegis startet weiter, nur die Optik ist dann Firefox-Standard.
+- Seit 0.3.0 gibt es keine eigene Seitenleiste mehr. Die Dienste stehen auf der Startseite,
+  deshalb kann die Seitenleiste die Oberfläche nicht mehr verdecken.
 
 ## 2. fx-autoconfig (nur wenn du Schritt 1c willst)
 
@@ -91,4 +92,4 @@ Unsignierte Erweiterungen laufen in Firefox Release nur temporär. Aegis 0.2 nut
 
 - Folge: Ruckeln auf schwacher Hardware, besonders im Gaming-Modus.
 - Gegenmaßnahme: Gaming-Modus entlädt Tabs. Wenn es bleibt: Blur-Regeln in
-  `aegis/theme.css` und `aegis/sidebar.css` entfernen.
+  `@import` in `userChrome.css` entfernen.

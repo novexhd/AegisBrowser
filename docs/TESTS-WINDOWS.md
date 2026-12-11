@@ -21,7 +21,6 @@ Hake ab, was funktioniert. Notiere bei Fehlern die Version und was du gesehen ha
   dein normales Firefox bleibt zu.
 - [ ] `about:support` zeigt als Profilordner `...\Aegis\profile` und als
   Programmordner `...\Aegis\browser`.
-- [ ] `about:config` → `aegis.sidebar.overlay` ist `true`.
 - [ ] Taskleiste: Startmenü → `Aegis` rechtsklicken → „An Taskleiste anheften“.
   *Erwartet:* Schild-Icon, nicht das Firefox-Logo. Danach startet die angeheftete
   Verknüpfung wieder das Aegis-Profil (`about:support` prüfen).
@@ -33,31 +32,20 @@ Hake ab, was funktioniert. Notiere bei Fehlern die Version und was du gesehen ha
 
 - [ ] Leisten sind dunkel, Tabs haben runde Ecken, Adressleiste ist eine helle Pille.
 - [ ] Der Inhalt hat runde Ecken.
-- [ ] `about:config` → `aegis.sidebar.overlay` auf `false` → Neustart.
-  *Erwartet:* Die Seitenleiste ist wieder normal angedockt, nichts ist kaputt.
-  Danach wieder auf `true`.
 
 ## 3. Seitenleiste
 
-- [ ] Werkzeugleisten-Knopf öffnet die Leiste.
-- [ ] Die Leiste **schwebt über der Seite**, links, mit Glas-Effekt und Schatten.
-  *Wenn nicht:* `aegis.sidebar.overlay` prüfen, Seitenleiste einmal schließen und öffnen.
-- [ ] Dienste-Kacheln sind sichtbar: ChatGPT, Claude, Gmail, WhatsApp, Spotify, TikTok,
-  Instagram, CasaOS.
-- [ ] Klick auf ChatGPT öffnet einen Tab. Die Leiste bleibt offen.
-- [ ] „+ Seite“ legt eine eigene Seite an (z. B. Reddit). Sie erscheint sofort.
-- [ ] Nach Neustart ist die eigene Seite noch da.
-- [ ] Schließen-Knopf schließt die Leiste.
+Seit 0.3.0 gibt es keine eigene Seitenleiste mehr. Der Abschnitt entfällt.
 
 ## 4. Spotify (wichtigster Test)
 
 - [ ] Spotify-Kachel anklicken → Spotify-Tab öffnet sich und wird **versteckt**.
   *Erwartet:* Ein Hinweis von Firefox beim ersten Verstecken. Der Tab ist aus der Leiste weg.
-- [ ] Im Seitenleisten-Widget: Cover, Titel und Künstler erscheinen.
-  *Wenn leer:* Spotify-Seite einmal anzeigen, ein Lied starten, Leiste neu öffnen.
+- [ ] In der Spotify-Karte: Cover, Titel und Künstler erscheinen.
+  *Wenn leer:* Spotify-Seite einmal anzeigen und ein Lied starten.
 - [ ] Play/Pause im Widget funktioniert.
 - [ ] Vor/Zurück funktioniert.
-- [ ] Seitenleiste schließen → **Musik läuft weiter**.
+- [ ] Spotify-Tab verstecken → **Musik läuft weiter**.
 - [ ] Firefox neu starten → Aegis öffnet die Startseite. Den Spotify-Tab bei Bedarf
   über die Kachel wieder öffnen.
   *Erwartet:* Die Musik startet nicht von selbst. Erst Play im Widget drückt weiter.
@@ -150,7 +138,7 @@ Voraussetzung: `docs/SERVER.md` ist erledigt.
 | Symptom | Erster Versuch |
 |---|---|
 | Oberfläche kaputt, nichts lesbar | `chrome\userChrome.css` umbenennen, Firefox neu starten |
-| Seitenleiste verdeckt die Seite dauerhaft | `aegis.sidebar.overlay` = `false` |
+| Leisten sehen nach einem Firefox-Update falsch aus | `@import` in `userChrome.css` auskommentieren |
 | Erweiterung nach Neustart weg | Browserlauf prüfen (`%LOCALAPPDATA%\Aegis\browser`), `Install.bat` erneut |
 | Spotify-Steuerung ohne Wirkung | Spotify-Tab anzeigen, Seite neu laden, dann testen |
 | Widget dauerhaft offline | `curl -u user:pass http://server:61208/api/4/version` |

@@ -2,8 +2,8 @@
   "manifest_version": 2,
   "name": "Aegis",
   "short_name": "Aegis",
-  "version": "0.2.3",
-  "description": "Aegis: ruhige Glas-Startseite, schwebende Seitenleiste, Mediensteuerung und Server-Widget.",
+  "version": "0.3.0",
+  "description": "Aegis: ruhige Glas-Startseite mit Uhr, Diensten, Mediensteuerung und Server-Widget.",
   "author": "novexhd",
   "browser_specific_settings": {
     "gecko": {
@@ -31,7 +31,7 @@
     "scripts": [
       "shared/defaults.js",
       "background/theme.js",
-      "background/startpage.js",
+      "background/home.js",
       "background/store.js",
       "background/glances.js",
       "background/media.js",
@@ -39,21 +39,6 @@
       "background/main.js"
     ],
     "persistent": false
-  },
-  "sidebar_action": {
-    "default_title": "Aegis",
-    "default_panel": "sidebar/sidebar.html",
-    "default_icon": {
-      "16": "icons/aegis-16.png",
-      "32": "icons/aegis-32.png"
-    }
-  },
-  "browser_action": {
-    "default_title": "Aegis-Seitenleiste",
-    "default_icon": {
-      "16": "icons/aegis-16.png",
-      "32": "icons/aegis-32.png"
-    }
   },
   "chrome_url_overrides": {
     "newtab": "newtab/newtab.html"

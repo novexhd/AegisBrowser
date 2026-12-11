@@ -1,23 +1,13 @@
 /* Aegis – Kacheln auf dem neuen Tab.
-   Verschieben mit Ziehen, Größe mit dem Knopf unten rechts. Alles wird gespeichert. */
+   Alle Kacheln sind gleich groß. Ziehen ändert die Reihenfolge, alles wird gespeichert. */
 
 var AegisTiles = (() => {
-  const SIZES = [[1, 1], [2, 1], [2, 2], [1, 2]];
   const grid = document.getElementById("tiles");
-
   let settings = null;
   let dragIndex = null;
 
   function appById(id) {
     return (settings.apps || []).find((a) => a.id === id);
-  }
-
-  function createIcon(app) {
-    const icon = document.createElement("span");
-    icon.className = "tile-icon";
-    icon.textContent = (app.letter || app.name[0] || "?").toUpperCase();
-    icon.style.setProperty("--c", app.color || "#3b82f6");
-    return icon;
   }
 
   function createTile(tile, index) {
@@ -27,31 +17,14 @@ var AegisTiles = (() => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tile";
-    button.style.gridColumn = "span " + Math.min(4, Math.max(1, tile.w || 1));
-    button.style.gridRow = "span " + Math.min(3, Math.max(1, tile.h || 1));
     button.style.setProperty("--c", app.color || "#3b82f6");
     button.draggable = true;
     button.dataset.index = String(index);
-    button.title = app.name + " – " + app.url;
+    button.title = app.name;
 
-    const top = document.createElement("span");
-    top.className = "tile-top";
-    top.appendChild(createIcon(app));
-
-    const resize = document.createElement("span");
-    resize.className = "tile-resize";
-    resize.title = "Größe ändern";
-    resize.setAttribute("role", "button");
-    resize.setAttribute("aria-label", "Größe ändern");
-    resize.innerHTML =
-      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">' +
-      '<path d="M9 15l6-6M15 15h0M9 9h0"></path></svg>';
-    resize.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      cycleSize(index);
-    });
-    top.appendChild(resize);
+    const icon = document.createElement("span");
+    icon.className = "tile-icon";
+    icon.textContent = (app.letter || app.name[0] || "?").toUpperCase();
 
     const foot = document.createElement("span");
     foot.className = "tile-foot";
@@ -63,7 +36,7 @@ var AegisTiles = (() => {
     try { host.textContent = new URL(app.url).host; } catch (e) { host.textContent = app.url; }
     foot.append(name, host);
 
-    button.append(top, foot);
+    button.append(icon, foot);
 
     button.addEventListener("click", () => {
       if (dragIndex !== null) return;
@@ -80,7 +53,7 @@ var AegisTiles = (() => {
     button.addEventListener("dragend", () => {
       dragIndex = null;
       button.classList.remove("dragging");
-      document.querySelectorAll(".tile.drop-target").forEach((el) => el.classList.remove("drop-target"));
+      grid.querySelectorAll(".drop-target").forEach((el) => el.classList.remove("drop-target"));
     });
     button.addEventListener("dragover", (event) => {
       event.preventDefault();
@@ -105,21 +78,9 @@ var AegisTiles = (() => {
     render();
   }
 
-  async function cycleSize(index) {
-    const tiles = settings.tiles.slice();
-    const tile = { ...tiles[index] };
-    const current = SIZES.findIndex(([w, h]) => w === (tile.w || 1) && h === (tile.h || 1));
-    const [w, h] = SIZES[(current + 1) % SIZES.length];
-    tile.w = w;
-    tile.h = h;
-    tiles[index] = tile;
-    settings = await AegisPrefs.set({ tiles });
-    render();
-  }
-
   function render() {
     grid.textContent = "";
-    settings.tiles.forEach((tile, index) => {
+    (settings.tiles || []).forEach((tile, index) => {
       const el = createTile(tile, index);
       if (el) grid.appendChild(el);
     });
@@ -131,7 +92,7 @@ var AegisTiles = (() => {
 
     browser.storage.onChanged.addListener((changes, area) => {
       if (area === "local" && changes.settings) {
-        settings = AegisUtil.merge(AegisUtil.clone(AEGIS_DEFAULT), changes.settings.newValue || {});
+        settings = AegisUtil.normalize(changes.settings.newValue || {});
         render();
       }
     });

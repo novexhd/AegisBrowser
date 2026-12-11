@@ -12,9 +12,6 @@
 // Eigene CSS-Dateien erlauben.
 user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
 
-// Schalter für das schwebende Seitenleisten-Panel.
-user_pref("aegis.sidebar.overlay", true);
-
 // Eine signierte Erweiterung im eigenen Profil sofort aktivieren.
 user_pref("extensions.autoDisableScopes", 0);
 
@@ -77,9 +74,21 @@ user_pref("media.gmp-widevinecdm.visible", true);
 
 /* ---------- Start, Tabs, Sitzung ---------- */
 
+/* Feste Kennung fuer die Erweiterung.
+   Firefox vergibt sonst bei jeder Installation eine neue Adresse.
+   Mit dieser festen Kennung kennt Aegis seine eigene Startseite schon
+   beim ersten Start. Die Kennung ist kein Geheimnis. */
+user_pref(
+  "extensions.webextensions.uuids",
+  "{\"aegis@novexhd.local\":\"7f3d2f4e-9a51-4c8e-b3d6-a1c05e9d1f27\"}"
+);
+
 // Immer auf der Aegis-Startseite starten. Der neue Tab ist die Aegis-Seite.
 user_pref("browser.startup.page", 1);
-user_pref("browser.startup.homepage", "about:newtab");
+user_pref(
+  "browser.startup.homepage",
+  "moz-extension://7f3d2f4e-9a51-4c8e-b3d6-a1c05e9d1f27/newtab/newtab.html"
+);
 user_pref("browser.shell.checkDefaultBrowser", false);
 user_pref("browser.tabs.warnOnClose", true);
 user_pref("browser.tabs.loadDivertedInBackground", false);
