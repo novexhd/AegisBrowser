@@ -1,0 +1,24 @@
+/* Aegis – Inhalte (Webseiten und interne Seiten).
+ * Bewusst kurz gehalten: Hier wird nichts umgebaut.
+ */
+
+/* Auswahlfarbe passt zur Oberfläche. */
+::selection {
+  background: rgba(90, 210, 255, 0.30);
+}
+
+/* Schlanke Bildlaufleisten auf internen Seiten. */
+@-moz-document url-prefix("about:"), url-prefix("chrome:") {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.20) transparent;
+  }
+}
+
+/* Leere Startseite bei about:blank bleibt dunkel. */
+@-moz-document url("about:blank"), url("about:home") {
+  html, body {
+    background: #070b13 !important;
+    color: #e9f0fb !important;
+  }
+}

@@ -1,0 +1,92 @@
+/*
+ * Aegis – Firefox-Einstellungen (user.js)
+ * ------------------------------------------------------------
+ * Diese Datei gilt nur für das Aegis-Profil. Firefox liest sie
+ * bei jedem Start und setzt die Werte neu.
+ *
+ * Das normale Firefox-Profil wird nicht angefasst.
+ */
+
+/* ---------- Aegis ---------- */
+
+// Eigene CSS-Dateien erlauben.
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+
+// Schalter für das schwebende Seitenleisten-Panel.
+user_pref("aegis.sidebar.overlay", true);
+
+/* ---------- Datenschutz ---------- */
+
+// Telemetrie und Studien aus.
+user_pref("toolkit.telemetry.enabled", false);
+user_pref("toolkit.telemetry.unified", false);
+user_pref("toolkit.telemetry.archive.enabled", false);
+user_pref("datareporting.healthreport.uploadEnabled", false);
+user_pref("datareporting.policy.dataSubmissionEnabled", false);
+user_pref("app.shield.optoutstudies.enabled", false);
+user_pref("browser.ping-centre.telemetry", false);
+
+// Strenger Schutz gegen Verfolgung und Fingerprinting.
+user_pref("privacy.trackingprotection.enabled", true);
+user_pref("privacy.trackingprotection.socialtracking.enabled", true);
+user_pref("privacy.trackingprotection.cryptomining.enabled", true);
+user_pref("privacy.trackingprotection.fingerprinting.enabled", true);
+user_pref("privacy.trackingprotection.emailtracking.enabled", true);
+user_pref("network.cookie.cookieBehavior", 5);
+
+// Keine Werbung und keine Empfehlungen auf Startseiten.
+user_pref("browser.newtabpage.activity-stream.showSponsored", false);
+user_pref("browser.newtabpage.activity-stream.showSponsoredTopSites", false);
+user_pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
+user_pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
+user_pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", false);
+user_pref("browser.discovery.enabled", false);
+user_pref("extensions.pocket.enabled", false);
+user_pref("browser.urlbar.quicksuggest.sponsored", false);
+
+// Den KI-Chat in der Seitenleiste nicht einblenden.
+user_pref("browser.ml.chat.enabled", false);
+
+/* ---------- DRM und Medien ---------- */
+
+// Netflix, Spotify und andere DRM-Dienste.
+user_pref("media.eme.enabled", true);
+user_pref("media.gmp-widevinecdm.enabled", true);
+user_pref("media.gmp-widevinecdm.visible", true);
+
+/* ---------- Start, Tabs, Sitzung ---------- */
+
+// Letzte Sitzung wiederherstellen (wichtig für Spotify und Arbeitsbereiche).
+user_pref("browser.startup.page", 3);
+user_pref("browser.startup.homepage", "about:newtab");
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("browser.tabs.warnOnClose", true);
+user_pref("browser.tabs.loadDivertedInBackground", false);
+
+// Kacheln und Layout kommen von Aegis, Firefox-Startseite bleibt still.
+user_pref("browser.newtabpage.enabled", true);
+
+/* ---------- Sync ---------- */
+
+// Sync bleibt an. Ohne Mozilla-Konto funktioniert nichts, das ist Absicht.
+user_pref("identity.fxaccounts.enabled", true);
+user_pref("services.sync.engine.tabs", true);
+
+/* ---------- Downloads ---------- */
+
+// Keine automatisch geöffneten Dateien, keine Überraschungen.
+user_pref("browser.download.alwaysOpenPanel", false);
+user_pref("browser.download.manager.addToRecentDocs", true);
+user_pref("browser.download.start_downloads_in_tmp_dir", false);
+
+/* ---------- Oberfläche ---------- */
+
+user_pref("browser.compactmode.show", true);
+user_pref("browser.uidensity", 0);
+user_pref("browser.toolbars.bookmarks.visibility", "never");
+user_pref("ui.systemUsesDarkTheme", 1);
+
+/* ---------- Updates ---------- */
+
+// Firefox darf sich selbst aktualisieren. Vorher sichert das Skript.
+user_pref("app.update.auto", true);

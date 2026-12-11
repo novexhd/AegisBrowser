@@ -1,0 +1,30 @@
+# Aegis – nichts Persönliches ins Repository.
+
+# Sicherungen und lokale Daten
+backups/
+*.backup.json
+aegis-backup-*.json
+*.log
+
+# Gebaute Pakete
+dist/
+*.xpi
+*.zip
+
+# Lokale Konfiguration mit Adressen oder Passwörtern
+config/local/
+.env
+*.local
+
+# Betriebssystem
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editor und lokale Vorschau
+.vscode/
+.idea/
+.preview/
+
+# Node
+node_modules/

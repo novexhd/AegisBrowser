@@ -1,0 +1,75 @@
+{
+  "manifest_version": 2,
+  "name": "Aegis",
+  "short_name": "Aegis",
+  "version": "0.1.0",
+  "description": "Aegis: schwebende Seitenleiste, eigener neuer Tab, Mediensteuerung und Server-Widget.",
+  "author": "novexhd",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "aegis@novexhd.local",
+      "strict_min_version": "140.0"
+    }
+  },
+  "icons": {
+    "16": "icons/aegis-16.png",
+    "32": "icons/aegis-32.png",
+    "48": "icons/aegis-48.png",
+    "96": "icons/aegis-96.png",
+    "128": "icons/aegis-128.png"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "tabHide",
+    "downloads",
+    "management",
+    "*://*/*"
+  ],
+  "background": {
+    "scripts": [
+      "shared/defaults.js",
+      "background/store.js",
+      "background/glances.js",
+      "background/media.js",
+      "background/backup.js",
+      "background/main.js"
+    ],
+    "persistent": false
+  },
+  "sidebar_action": {
+    "default_title": "Aegis",
+    "default_panel": "sidebar/sidebar.html",
+    "default_icon": {
+      "16": "icons/aegis-16.png",
+      "32": "icons/aegis-32.png"
+    }
+  },
+  "browser_action": {
+    "default_title": "Aegis-Seitenleiste",
+    "default_icon": {
+      "16": "icons/aegis-16.png",
+      "32": "icons/aegis-32.png"
+    }
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab/newtab.html"
+  },
+  "options_ui": {
+    "page": "settings/settings.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://open.spotify.com/*"],
+      "js": ["content/spotify.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*/*"],
+      "js": ["content/calm.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

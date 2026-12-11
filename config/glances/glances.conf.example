@@ -1,0 +1,45 @@
+# Aegis - Glances Konfiguration (Vorlage)
+# ------------------------------------------------------------
+# 1. Datei nach glances.conf kopieren.
+# 2. Passwort-Hash erzeugen:
+#      docker run --rm -it nicolargo/glances:4.5.9-full --set-password
+#    (oder auf dem Server: glances --set-password)
+# 3. Hash unten bei password= eintragen. Benutzer ist "glances".
+#
+# Ohne password= ist die API offen. Das ist im Heimnetz trotzdem
+# keine gute Idee, weil jeder im WLAN mitlesen kann.
+
+[global]
+refresh=5
+check_update=false
+
+[outputs]
+# HTTP-Basic-Auth fuer API und Web-UI.
+username=glances
+# password=<HIER-DEN-HASH-EINTRAGEN>
+
+# CORS bleibt leer. Aegis liest die Werte im Hintergrund der Erweiterung,
+# dort gilt CORS nicht. Nur fuer eine normale Webseite als Quelle setzen,
+# zum Beispiel:
+# cors_origins=http://192.168.1.20:3000
+cors_origins=
+
+# Keine Zugangsdaten in API-Antworten (Glances 4.5.9+).
+# redact_sensitive=true
+
+[fs]
+# Host-Dateisysteme anzeigen, die im Container unter /host liegen.
+# Die Auswahl macht das Aegis-Widget: /host zuerst, dann /, dann der erste Eintrag.
+# hide=/boot.*,/snap.*
+
+[network]
+# Tailscale und Docker nicht doppelt zaehlen.
+# hide=docker.*,lo,tailscale.*
+
+[sensors]
+# Temperaturen nur, wenn der Container /sys lesen darf.
+# hide=unknown.*
+
+[containers]
+# Docker-Container mit anzeigen.
+disable=false

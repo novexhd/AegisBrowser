@@ -1,0 +1,12 @@
+/*
+ * Aegis – Firefox-Oberfläche
+ * ------------------------------------------------------------
+ * Diese Datei lädt nur die Teile. Zum Abschalten eine Zeile
+ * mit @import auskommentieren und Firefox neu starten.
+ *
+ * Wichtig: Firefox unterstützt userChrome.css nicht offiziell.
+ * Nach einem Firefox-Update kann sich etwas verschieben.
+ */
+
+@import url("aegis/theme.css");
+@import url("aegis/sidebar.css");

@@ -1,0 +1,212 @@
+/* Aegis – Seitenleiste. */
+
+html, body {
+  background: transparent;
+}
+
+body {
+  overflow: hidden;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 10px;
+  padding: 10px 10px 12px;
+  background: rgba(7, 11, 19, 0.55);
+}
+
+/* ---------- Kopf ---------- */
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 2px 4px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 660;
+  letter-spacing: 0.02em;
+}
+.brand img { border-radius: 6px; filter: drop-shadow(0 2px 6px rgba(90, 210, 255, 0.35)); }
+
+.bar-actions { display: flex; gap: 2px; }
+
+/* ---------- Inhalt ---------- */
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.block-head h2 {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  font-weight: 600;
+}
+
+.mini {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.mini:hover { color: var(--text); border-color: var(--line-strong); background: rgba(255, 255, 255, 0.06); }
+
+.apps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 4px 9px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.app:hover { background: rgba(255, 255, 255, 0.06); border-color: var(--line); }
+.app:active { transform: scale(0.97); }
+
+.app-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.02)),
+    var(--c, #3b82f6);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.app-name {
+  font-size: 11.5px;
+  color: var(--muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.note strong { color: var(--muted); font-weight: 600; }
+
+/* ---------- Medien ---------- */
+
+.media {
+  flex: none;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+}
+
+.cover {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(140deg, #1b2740, #0d1424);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.cover img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.cover img.ready { display: block; }
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.45);
+}
+.cover img.ready + .cover-fallback { display: none; }
+
+.meta { min-width: 0; display: grid; gap: 4px; }
+.meta > b {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sub .badge { flex: none; }
+
+.artist {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.controls { display: flex; align-items: center; gap: 2px; }
+.controls .play {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #061019;
+  background: linear-gradient(140deg, var(--accent), var(--accent-2));
+  box-shadow: 0 6px 16px rgba(90, 210, 255, 0.25);
+}
+.controls .play:hover { filter: brightness(1.08); background: linear-gradient(140deg, var(--accent), var(--accent-2)); }
+
+/* ---------- Dialog ---------- */
+
+dialog {
+  width: min(320px, 90vw);
+  padding: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--panel-strong);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(24px);
+}
+dialog::backdrop { background: rgba(3, 6, 12, 0.6); backdrop-filter: blur(3px); }
+dialog h3 { font-size: 15px; margin-bottom: 12px; }
+dialog .field { margin-bottom: 10px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }

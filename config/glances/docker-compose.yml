@@ -1,0 +1,29 @@
+# Aegis - Glances auf CasaOS / Ubuntu
+# ------------------------------------------------------------
+# Start:  docker compose up -d
+# API:    http://SERVER-IP:61208/api/4/all
+# Wichtig: Das Passwort steht in glances.conf, nicht hier.
+
+services:
+  glances:
+    image: nicolargo/glances:4.5.9-full
+    container_name: glances
+    restart: unless-stopped
+
+    # Host-Werte statt Container-Werte (CPU, RAM, Prozesse).
+    pid: host
+
+    # Im Heimnetz und ueber Tailscale erreichbar.
+    network_mode: host
+
+    environment:
+      # Web-UI und API, Konfiguration aus der eingebundenen Datei.
+      - GLANCES_OPT=-w -B 0.0.0.0 -p 61208 --config /etc/glances/glances.conf
+
+    volumes:
+      # Docker-Container anzeigen (optional).
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Host-Dateisystem fuer echte Speicherwerte.
+      - /:/host:ro
+      # Konfiguration mit Benutzer und Passwort-Hash.
+      - ./glances.conf:/etc/glances/glances.conf:ro

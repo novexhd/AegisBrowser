@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aegis – Einstellungen</title>
+  <link rel="icon" href="../icons/aegis-32.png">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="brand">
+        <img src="../icons/aegis-48.png" alt="" width="34" height="34">
+        <div>
+          <h1>Aegis</h1>
+          <p class="tiny muted">Einstellungen · Testversion 0.1</p>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="badge" id="save-state"><span class="dot"></span><span id="save-text">bereit</span></span>
+        <button class="btn ghost" id="open-newtab">Neuer Tab</button>
+      </div>
+    </header>
+
+    <!-- Server -->
+    <section class="card block">
+      <div class="block-head">
+        <h2>Server (Glances)</h2>
+        <span class="badge" id="server-badge"><span class="dot"></span><span id="server-badge-text">nicht getestet</span></span>
+      </div>
+      <p class="tiny muted">
+        Glances 4.5.x mit API 4. Adresse z. B. <code>http://192.168.1.10:61208</code> oder über Tailscale.
+        Das Passwort bleibt lokal in Firefox und steht in keiner Sicherung.
+      </p>
+
+      <div class="grid2">
+        <label class="field">Adresse
+          <input id="srv-url" placeholder="http://casaos.local:61208">
+        </label>
+        <label class="field">Benutzer
+          <input id="srv-user" placeholder="glances">
+        </label>
+        <label class="field">Passwort
+          <input id="srv-pass" type="password" placeholder="Passwort">
+        </label>
+        <label class="field">Aktualisierung (Sekunden)
+          <input id="srv-interval" type="number" min="5" max="300" step="1">
+        </label>
+      </div>
+
+      <div class="row-buttons">
+        <button class="btn" id="srv-test">Verbindung testen</button>
+        <button class="btn ghost" id="srv-clear-pass">Passwort löschen</button>
+      </div>
+      <p class="tiny muted" id="srv-result"></p>
+    </section>
+
+    <!-- Startseite -->
+    <section class="card block">
+      <div class="block-head"><h2>Startseite</h2></div>
+      <p class="tiny muted">Hintergrund für den neuen Tab. Bild bis 8 MB, Video bis 40 MB.</p>
+      <div class="row-buttons">
+        <button class="btn" id="bg-image">Bild wählen</button>
+        <button class="btn" id="bg-video">Video wählen</button>
+        <button class="btn ghost" id="bg-none">Verlauf</button>
+      </div>
+      <p class="tiny muted" id="bg-info">–</p>
+
+      <div class="slider-row">
+        <label class="field">Abdunkeln
+          <input id="bg-dim" type="range" min="0" max="80" step="5">
+        </label>
+        <button class="btn ghost" id="tiles-reset">Kacheln zurücksetzen</button>
+      </div>
+    </section>
+
+    <!-- Dienste -->
+    <section class="card block">
+      <div class="block-head">
+        <h2>Dienste</h2>
+        <span class="tiny muted">Reihenfolge = Reihenfolge in der Seitenleiste</span>
+      </div>
+      <div class="apps" id="apps"></div>
+
+      <div class="add-row">
+        <input id="new-name" placeholder="Name" maxlength="24">
+        <input id="new-url" placeholder="https://…">
+        <button class="btn" id="new-add">Hinzufügen</button>
+      </div>
+      <p class="tiny muted">
+        Spotify und CasaOS sind fest verknüpft. Die CasaOS-Adresse kannst du hier direkt ändern.
+      </p>
+    </section>
+
+    <!-- Medien -->
+    <section class="card block">
+      <div class="block-head"><h2>Medien</h2></div>
+      <label class="check">
+        <input type="checkbox" id="media-hide">
+        <span>Spotify-Tab nach dem Start verstecken (Musik läuft weiter)</span>
+      </label>
+      <p class="tiny muted">
+        Ein versteckter Tab ist ein normaler Tab. Er erscheint deshalb in Firefox Sync
+        auf anderen Geräten. Das lässt sich nicht abschalten.
+      </p>
+    </section>
+
+    <!-- Gaming -->
+    <section class="card block">
+      <div class="block-head">
+        <h2>Gaming-Modus</h2>
+        <span class="badge" id="gaming-badge"><span class="dot"></span><span id="gaming-badge-text">aus</span></span>
+      </div>
+      <p class="tiny muted">
+        Entlädt ungenutzte Tabs, pausiert Videos und friert Animationen ein.
+        Spotify, der aktive Tab und hörbare Tabs bleiben unberührt.
+      </p>
+      <div class="row-buttons">
+        <button class="btn" id="gaming-run">Jetzt ausführen</button>
+        <button class="btn ghost" id="gaming-off">Ausschalten</button>
+      </div>
+      <p class="tiny muted" id="gaming-result"></p>
+    </section>
+
+    <!-- Sicherung -->
+    <section class="card block">
+      <div class="block-head"><h2>Sicherung</h2></div>
+      <p class="tiny muted">
+        Versionierte JSON-Datei mit Einstellungen, Layout, Diensten, Hintergrund
+        und Add-on-Liste. Keine Passwörter, Cookies oder Tokens.
+      </p>
+      <div class="row-buttons">
+        <button class="btn primary" id="backup-now">Backup erstellen</button>
+        <button class="btn" id="backup-restore">Backup einspielen</button>
+        <input type="file" id="restore-file" accept="application/json,.json" hidden>
+      </div>
+      <p class="tiny muted" id="backup-result"></p>
+    </section>
+
+    <!-- Über -->
+    <section class="card block">
+      <div class="block-head"><h2>Über Aegis</h2></div>
+      <p class="tiny muted">
+        Aegis 0.1 · Lizenz MPL-2.0 · kein Fork von Firefox.
+        Keine Werbung, keine Telemetrie, keine fremden Logos.
+      </p>
+      <div class="row-buttons">
+        <button class="btn ghost" id="reset-all">Alle Einstellungen zurücksetzen</button>
+      </div>
+    </section>
+
+    <p class="foot tiny muted">
+      Änderungen werden sofort gespeichert. Nach Änderungen an der Seitenleiste
+      den neuen Tab neu laden.
+    </p>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <input type="file" id="file-image" accept="image/*" hidden>
+  <input type="file" id="file-video" accept="video/*" hidden>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/demo.js"></script>
+  <script src="../shared/prefs.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>
