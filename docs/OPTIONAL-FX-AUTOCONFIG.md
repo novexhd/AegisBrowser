@@ -1,6 +1,6 @@
 # Schwebende Seitenleiste (fx-autoconfig)
 
-**In Aegis 0.4.0 enthalten.** Der Installer richtet fx-autoconfig im eigenen
+**In Aegis 0.5.0 enthalten.** Der Installer richtet fx-autoconfig im eigenen
 Aegis-Browserlauf ein. Der normale Firefox bleibt unberührt.
 
 ## Wozu

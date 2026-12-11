@@ -102,17 +102,22 @@
 
   $("#btn-drawer").addEventListener("click", openDrawer);
 
-  /* ---------- Bearbeiten (Kacheln verschieben) ---------- */
+  /* ---------- Bearbeiten (Karten und Kacheln verschieben) ---------- */
 
   function setEdit(on) {
     const button = $("#btn-edit");
     button.classList.toggle("on", on);
     button.textContent = on ? "Fertig" : "Bearbeiten";
     $("#edit-hint").hidden = !on;
+    AegisBoard.setEdit(on);
     AegisTiles.setEdit(on);
   }
 
-  $("#btn-edit").addEventListener("click", () => setEdit(!AegisTiles.editing));
+  $("#btn-edit").addEventListener("click", () => setEdit(!AegisBoard.editing));
+  $("#layout-reset").addEventListener("click", async () => {
+    await AegisBoard.reset();
+    $("#bg-hint").textContent = "";
+  });
   $("#edit-done").addEventListener("click", () => setEdit(false));
   $("#drawer-close").addEventListener("click", closeDrawer);
   $("#scrim").addEventListener("click", closeDrawer);
@@ -249,6 +254,7 @@
       AegisBackdrop.apply(settings.background);
     });
 
+    await AegisBoard.init(settings);
     await AegisTiles.init();
     AegisMediaWidget.start();
     AegisServerWidget.start();

@@ -92,6 +92,33 @@
       min-width: 0;
       background: #0b0d18;
     }
+    /* Griff am rechten Rand: Breite ziehen wie an einem Fenster. */
+    #aegis-grip {
+      position: absolute;
+      top: 0;
+      right: -3px;
+      width: 9px;
+      height: 100%;
+      cursor: ew-resize;
+      z-index: 5;
+    }
+    #aegis-grip::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 4px;
+      width: 2px;
+      height: 46px;
+      margin-top: -23px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: background 0.15s ease, height 0.15s ease;
+    }
+    #aegis-grip:hover::after, #aegis-grip.dragging::after {
+      height: 90px;
+      margin-top: -45px;
+      background: rgba(142, 201, 255, 0.85);
+    }
     #aegis-toggle image { width: 16px; height: 16px; }
   `;
 
@@ -106,6 +133,10 @@
 
     const rail = doc.createXULElement("box");
     rail.id = "aegis-rail";
+
+    const grip = doc.createXULElement("box");
+    grip.id = "aegis-grip";
+    grip.setAttribute("tooltiptext", "Breite ziehen");
 
     const frame = doc.createXULElement("browser");
     frame.id = "aegis-frame";
@@ -143,10 +174,56 @@
 
     panel.appendChild(rail);
     panel.appendChild(frame);
+    panel.appendChild(grip);
+    makeResizable(panel, grip);
 
     const host = doc.getElementById("browser") || doc.getElementById("tabbrowser-tabbox");
     host.appendChild(panel);
     return panel;
+  }
+
+  /* Breite am Rand ziehen. Der Wert bleibt für den nächsten Start erhalten. */
+  function makeResizable(panel, grip) {
+    const PREF = "aegis.sidebar.width";
+    const MIN = 340;
+
+    function restore() {
+      let width = 470;
+      try {
+        if (Services.prefs.prefHasUserValue(PREF)) width = Services.prefs.getIntPref(PREF);
+      } catch (e) { /* Standardwert. */ }
+      setWidth(width);
+    }
+
+    function setWidth(value) {
+      const max = Math.round(window.innerWidth * 0.72);
+      const width = Math.max(MIN, Math.min(Math.round(value), max));
+      panel.style.width = width + "px";
+      return width;
+    }
+
+    grip.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      grip.classList.add("dragging");
+      grip.setPointerCapture(event.pointerId);
+      const startX = event.clientX;
+      const startWidth = panel.getBoundingClientRect().width;
+
+      const move = (ev) => setWidth(startWidth + (ev.clientX - startX));
+      const up = () => {
+        grip.classList.remove("dragging");
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", up);
+        try {
+          Services.prefs.setIntPref(PREF, Math.round(panel.getBoundingClientRect().width));
+        } catch (e) { /* Nichts zu speichern. */ }
+      };
+
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up);
+    });
+
+    restore();
   }
 
   function addButton(doc, panel) {
@@ -163,7 +240,8 @@
     button.addEventListener("click", () => {
       panel.hidden = !panel.hidden;
     });
-    bar.appendChild(button);
+    /* Links in der Leiste, weil die Seitenleiste links aufgeht. */
+    bar.prepend(button);
   }
 
   function start(doc) {

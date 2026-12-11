@@ -22,7 +22,7 @@
         <span>Aegis</span>
       </div>
       <div class="top-actions">
-        <button class="glass-btn wide" id="btn-edit" title="Kacheln verschieben">Bearbeiten</button>
+        <button class="glass-btn wide" id="btn-edit" title="Anordnung ändern">Bearbeiten</button>
         <button class="glass-btn" id="btn-drawer" aria-label="Einstellungen" title="Einstellungen">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
             <path d="M4 8h16M4 16h16"></path>
@@ -33,115 +33,119 @@
       </div>
     </header>
 
-    <main class="grid">
-      <div class="col-left">
-        <section class="card clock-card">
-          <span class="greeting" id="greeting">Guten Abend</span>
-          <b class="clock" id="clock-time">--:--</b>
-          <span class="date" id="clock-date"></span>
-        </section>
+    <p class="edit-hint" id="edit-hint" hidden>
+      Karte greifen und auf ein Feld ziehen
+      <button class="x" id="edit-done" aria-label="Bearbeiten beenden">✕</button>
+    </p>
 
-        <section class="card status-card" id="server-card">
-          <div class="card-head">
-            <h2>Systemstatus</h2>
-            <span class="badge" id="srv-state"><span class="dot"></span><span id="srv-state-text">nicht verbunden</span></span>
+    <main class="board" id="board">
+      <div class="guides" id="guides" aria-hidden="true"></div>
+
+      <section class="card clock-card" data-card="clock">
+        <span class="greeting" id="greeting">Guten Abend</span>
+        <b class="clock" id="clock-time">--:--</b>
+        <span class="date" id="clock-date"></span>
+      </section>
+
+      <form class="card search" id="search" data-card="search">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="M16 16l4.5 4.5"></path>
+        </svg>
+        <input id="search-input" placeholder="Suchen oder Adresse eingeben" autocomplete="off" spellcheck="false">
+        <kbd>Enter</kbd>
+      </form>
+
+      <nav class="card quick-card" data-card="quick">
+        <div class="quick" id="quick" aria-label="Schnellstart"></div>
+      </nav>
+
+      <section class="card status-card" id="server-card" data-card="status">
+        <div class="card-head">
+          <h2>Systemstatus</h2>
+          <span class="badge" id="srv-state"><span class="dot"></span><span id="srv-state-text">nicht verbunden</span></span>
+        </div>
+        <p class="host" id="srv-host">Noch keine Verbindung</p>
+
+        <div class="rings">
+          <div class="ring" id="ring-cpu">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="track" cx="32" cy="32" r="26"></circle>
+              <circle class="value" id="srv-cpu-ring" cx="32" cy="32" r="26"></circle>
+            </svg>
+            <b id="srv-cpu">–</b>
+            <span>CPU</span>
           </div>
-          <p class="host" id="srv-host">Noch keine Verbindung</p>
-
-          <div class="rings">
-            <div class="ring" id="ring-cpu">
-              <svg viewBox="0 0 64 64" aria-hidden="true">
-                <circle class="track" cx="32" cy="32" r="26"></circle>
-                <circle class="value" id="srv-cpu-ring" cx="32" cy="32" r="26"></circle>
-              </svg>
-              <b id="srv-cpu">–</b>
-              <span>CPU</span>
-            </div>
-            <div class="ring" id="ring-ram">
-              <svg viewBox="0 0 64 64" aria-hidden="true">
-                <circle class="track" cx="32" cy="32" r="26"></circle>
-                <circle class="value" id="srv-mem-ring" cx="32" cy="32" r="26"></circle>
-              </svg>
-              <b id="srv-mem">–</b>
-              <span>RAM</span>
-            </div>
+          <div class="ring" id="ring-ram">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle class="track" cx="32" cy="32" r="26"></circle>
+              <circle class="value" id="srv-mem-ring" cx="32" cy="32" r="26"></circle>
+            </svg>
+            <b id="srv-mem">–</b>
+            <span>RAM</span>
           </div>
+        </div>
 
-          <div class="facts">
-            <div class="fact"><span>Temperatur</span><b id="srv-temp">–</b></div>
-            <div class="fact"><span>Uptime</span><b id="srv-uptime">–</b></div>
+        <div class="facts">
+          <div class="fact"><span>Temperatur</span><b id="srv-temp">–</b></div>
+          <div class="fact"><span>Uptime</span><b id="srv-uptime">–</b></div>
+        </div>
+
+        <div class="disk">
+          <div class="disk-top"><span>Speicher</span><b id="srv-disk">–</b></div>
+          <div class="bar"><i id="srv-disk-bar"></i></div>
+        </div>
+
+        <div class="net">
+          <span>Netzwerk</span>
+          <b id="srv-net">–</b>
+        </div>
+
+        <div class="status-foot">
+          <button class="link" id="srv-refresh">Aktualisieren</button>
+          <span class="tiny muted" id="srv-note">Adresse in den Einstellungen eintragen</span>
+        </div>
+      </section>
+
+      <section class="card apps-card" data-card="apps">
+        <div class="card-head">
+          <h2>Apps</h2>
+        </div>
+        <div class="tiles" id="tiles" aria-label="Apps"></div>
+      </section>
+
+      <section class="card media-card" data-card="spotify">
+        <div class="card-head">
+          <h2>Spotify</h2>
+          <span class="badge" id="m-state"><span class="dot"></span><span id="m-state-text">bereit</span></span>
+        </div>
+        <div class="media-body">
+          <div class="cover">
+            <img id="m-art" alt="">
+            <span class="cover-fallback">♪</span>
           </div>
-
-          <div class="disk">
-            <div class="disk-top"><span>Speicher</span><b id="srv-disk">–</b></div>
-            <div class="bar"><i id="srv-disk-bar"></i></div>
+          <div class="media-text">
+            <b id="m-title">Nicht gestartet</b>
+            <span id="m-artist">Klick auf Play startet Spotify.</span>
           </div>
-
-          <div class="net">
-            <span>Netzwerk</span>
-            <b id="srv-net">–</b>
+          <div class="media-controls">
+            <button class="ctrl" data-cmd="prev" title="Zurück" aria-label="Zurück">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"></path></svg>
+            </button>
+            <button class="play" id="m-playpause" data-cmd="playpause" title="Play" aria-label="Play oder Pause">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="m-pp-icon"><path d="M8 5v14l11-7z"></path></svg>
+            </button>
+            <button class="ctrl" data-cmd="next" title="Weiter" aria-label="Weiter">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l9-7z"></path></svg>
+            </button>
+            <button class="link" id="m-open">Im Tab öffnen</button>
           </div>
-
-          <div class="status-foot">
-            <button class="link" id="srv-refresh">Aktualisieren</button>
-            <span class="tiny muted" id="srv-note">Adresse in den Einstellungen eintragen</span>
-          </div>
-        </section>
-
-        <section class="card media-card">
-          <div class="card-head">
-            <h2>Spotify</h2>
-            <span class="badge" id="m-state"><span class="dot"></span><span id="m-state-text">bereit</span></span>
-          </div>
-          <div class="media-body">
-            <div class="cover">
-              <img id="m-art" alt="">
-              <span class="cover-fallback">♪</span>
-            </div>
-            <div class="media-text">
-              <b id="m-title">Nicht gestartet</b>
-              <span id="m-artist">Klick auf Play startet Spotify.</span>
-            </div>
-            <div class="media-controls">
-              <button class="ctrl" data-cmd="prev" title="Zurück" aria-label="Zurück">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M6 5h2v14H6zM19 5v14l-9-7z"></path></svg>
-              </button>
-              <button class="play" id="m-playpause" data-cmd="playpause" title="Play" aria-label="Play oder Pause">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="m-pp-icon"><path d="M8 5v14l11-7z"></path></svg>
-              </button>
-              <button class="ctrl" data-cmd="next" title="Weiter" aria-label="Weiter">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 5h2v14h-2zM5 5v14l9-7z"></path></svg>
-              </button>
-              <button class="link" id="m-open">Im Tab öffnen</button>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="col-right">
-        <form class="search" id="search">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-            <circle cx="11" cy="11" r="6.5"></circle>
-            <path d="M16 16l4.5 4.5"></path>
-          </svg>
-          <input id="search-input" placeholder="Suchen oder Adresse eingeben" autocomplete="off" spellcheck="false">
-          <kbd>Enter</kbd>
-        </form>
-
-        <nav class="quick" id="quick" aria-label="Schnellstart"></nav>
-
-        <section class="card apps-card">
-          <div class="card-head">
-            <h2>Apps</h2>
-            <span class="edit-hint" id="edit-hint" hidden>Zum Sortieren ziehen <button class="x" id="edit-done" aria-label="Bearbeiten beenden">✕</button></span>
-          </div>
-          <div class="tiles" id="tiles" aria-label="Apps"></div>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
 
     <footer class="foot">
-      <span>Aegis 0.4.0</span>
+      <span>Aegis 0.5.0</span>
       <span id="foot-state">lokal · ohne Werbung</span>
     </footer>
   </div>
@@ -164,6 +168,14 @@
         <button class="btn ghost" id="bg-reset">Standard</button>
       </div>
       <p class="tiny muted" id="bg-hint">Bild bis 8 MB, Video bis 40 MB. Alles bleibt lokal.</p>
+    </section>
+
+    <section class="drawer-block">
+      <h3>Anordnung</h3>
+      <p class="tiny muted">Karten im Raster verschieben. Die Feldlinien zeigen das Raster.</p>
+      <div class="row-buttons">
+        <button class="btn" id="layout-reset">Standard-Anordnung</button>
+      </div>
     </section>
 
     <section class="drawer-block">
@@ -210,6 +222,7 @@
   <script src="../shared/prefs.js"></script>
   <script src="tiles.js"></script>
   <script src="widgets.js"></script>
+  <script src="layout.js"></script>
   <script src="newtab.js"></script>
 </body>
 </html>

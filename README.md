@@ -13,18 +13,21 @@
 
 ## Status
 
-**Version 0.4.0.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
+**Version 0.5.0.** Auf diesem PC mit Windows 11 und dem eigenen Browserlauf
 (Firefox Developer Edition 163) getestet. Die Erweiterung ist dauerhaft aktiv,
 auch ohne Signatur und ohne `about:debugging`.
 
-Was Aegis 0.4.0 mitbringt:
+Was Aegis 0.5.0 mitbringt:
 
 - eigener Browserlauf unter `%LOCALAPPDATA%\Aegis\browser` – der normale Firefox
   und sein Profil bleiben unangetastet
 - neue Startseite im CasaOS-Glas: Hintergrundbild, Uhr, Ringe für CPU und RAM,
-  Suche und große Kacheln mit den echten App-Symbolen
-- Bearbeitungsmodus für die Kacheln: verschieben wie auf einem Handy-Startbildschirm
-- schwebende Seitenleiste: Apps öffnen sich im Panel, nicht in einem Tab
+  Suche und kompakte Kacheln mit den echten App-Symbolen
+- Raster: Suche, Uhr, Systemstatus, Apps und Spotify lassen sich im Bearbeitungsmodus
+  auf ein Feld ziehen. Kleine Felder zeigen, wohin die Karte passt
+- Kacheln im Bearbeitungsmodus verschieben und ausblenden
+- schwebende Seitenleiste: Apps öffnen sich im Panel, nicht in einem Tab.
+  Der Knopf sitzt links in der Leiste, die Breite zieht man am rechten Rand
 - Server-Widget: liest die CasaOS-Schnittstelle mit deinem CasaOS-Login und
   findet Glances auf Port 61208, wenn es läuft
 - Erweiterung dauerhaft geladen, ohne Signatur und ohne Entwicklerwerkzeuge
@@ -80,16 +83,22 @@ bleibt auch nach einem Neustart dort.
 Wichtig: Nicht die `firefox.exe` im Browserlauf anheften. Dann fehlt die Profil-Angabe
 und es startet das normale Firefox-Profil.
 
+### Karten anordnen
+
+Oben rechts auf **Bearbeiten** klicken. Das Raster wird sichtbar: kleine Felder
+zeigen, wohin eine Karte passt. Eine Karte greifen und auf ein Feld ziehen; sie
+rastet dort ein. Frei schweben geht nicht, damit nichts überlappt.
+Kacheln in der App-Karte lassen sich genauso umsortieren und mit dem ✕ ausblenden.
+**Fertig** beendet den Modus. Zurück zur ersten Anordnung: Einstellungen →
+Anordnung → **Standard-Anordnung**.
+
 ### Seitenleiste
 
-Der Knopf mit dem Aegis-Schild rechts in der Leiste öffnet die schwebende Seitenleiste.
-Links stehen die Apps. Ein Klick öffnet die App **im Panel**, nicht in einem Tab.
-Nochmal klicken auf den Knopf schließt das Panel.
-
-### Kacheln bearbeiten
-
-Oben rechts auf **Bearbeiten** klicken. Die Kacheln wackeln leicht, lassen sich mit
-der Maus verschieben und mit dem ✕ ausblenden. **Fertig** beendet den Modus.
+Der Knopf mit dem Aegis-Schild sitzt links in der Adressleiste. Die Seitenleiste
+öffnet sich links. Links stehen die Apps; ein Klick öffnet die App **im Panel**,
+nicht in einem Tab. Nochmal klicken auf den Knopf schließt das Panel.
+Am rechten Rand der Leiste ziehen ändert die Breite; der Wert bleibt für den
+nächsten Start erhalten.
 
 ### Autostart
 
@@ -195,7 +204,7 @@ extension/
 öffnen (`shared/demo.js` füllt Beispieldaten ein). Nur für die Optik, nicht für echte Tests.
 
 **XPI bauen:** `powershell -ExecutionPolicy Bypass -File scripts\build-xpi.ps1`
-Die Datei landet in `dist\aegis-0.4.0.xpi`.
+Die Datei landet in `dist\aegis-0.5.0.xpi`.
 
 **Icons neu bauen:** `node scripts/make-icons.mjs`
 

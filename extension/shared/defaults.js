@@ -1,11 +1,17 @@
 /* Aegis – Standardwerte und kleine Helfer.
    Diese Datei wird vom Hintergrund und von allen Seiten geladen. */
 
-var AEGIS_VERSION = "0.4.0";
+var AEGIS_VERSION = "0.5.0";
+
+/* Raster der Startseite: 12 Spalten, 9 Zeilen. */
+var AEGIS_GRID = { cols: 12, rows: 9 };
+
+/* Karten der Startseite und ihre erste Anordnung. */
+var AEGIS_CARDS = ["clock", "status", "spotify", "search", "quick", "apps"];
 
 /* Alle Einstellungen liegen in einem Objekt im lokalen Speicher. */
 var AEGIS_DEFAULT = {
-  schema: 2,
+  schema: 3,
   apps: [
     { id: "chatgpt",   name: "ChatGPT",   url: "https://chatgpt.com/",      color: "#10a37f", letter: "C", icon: "../assets/apps/chatgpt.png" },
     { id: "claude",    name: "Claude",    url: "https://claude.ai/",         color: "#d97757", letter: "C", icon: "../assets/apps/anthropic.svg" },
@@ -28,6 +34,15 @@ var AEGIS_DEFAULT = {
     { app: "casaos" }
   ],
   background: { type: "image", image: "../assets/wallpaper.jpg", video: "", dim: 34 },
+  /* Karten im Raster: Spalte, Zeile, Breite, Höhe. */
+  layout: {
+    clock: { col: 1, row: 1, w: 4, h: 2 },
+    status: { col: 1, row: 3, w: 4, h: 5 },
+    spotify: { col: 1, row: 8, w: 4, h: 2 },
+    search: { col: 5, row: 1, w: 8, h: 1 },
+    quick: { col: 5, row: 2, w: 8, h: 1 },
+    apps: { col: 5, row: 3, w: 8, h: 2 }
+  },
   server: { url: "", user: "", pass: "", intervalSec: 10 },
   media: { hideSpotify: true },
   gaming: { active: false },
@@ -74,6 +89,7 @@ var AegisUtil = {
       merged.gaming = base.gaming;
       merged.media = base.media;
       merged.appearance = base.appearance;
+      merged.layout = base.layout;
     }
     merged.schema = AEGIS_DEFAULT.schema;
 
@@ -107,6 +123,26 @@ var AegisUtil = {
     if (!merged.background || typeof merged.background !== "object") merged.background = base.background;
     if (!["image", "video", "gradient"].includes(merged.background.type)) merged.background.type = "image";
     if (!Number.isFinite(Number(merged.background.dim))) merged.background.dim = base.background.dim;
+
+    /* Raster: jede Karte bekommt vier ganze Zahlen im Feld. */
+    const storedLayout = merged.layout && typeof merged.layout === "object" ? merged.layout : {};
+    merged.layout = {};
+    for (const id of AEGIS_CARDS) {
+      const fallback = base.layout[id];
+      const item = storedLayout[id] || {};
+      const num = (name, min, max, def) => {
+        const value = Math.round(Number(item[name]));
+        return Number.isFinite(value) ? Math.min(Math.max(value, min), max) : def;
+      };
+      const w = num("w", 2, AEGIS_GRID.cols, fallback.w);
+      const h = num("h", 1, AEGIS_GRID.rows, fallback.h);
+      merged.layout[id] = {
+        col: num("col", 1, AEGIS_GRID.cols - w + 1, fallback.col),
+        row: num("row", 1, AEGIS_GRID.rows - h + 1, fallback.row),
+        w,
+        h
+      };
+    }
 
     if (!merged.server || typeof merged.server !== "object") merged.server = base.server;
     if (!merged.media || typeof merged.media !== "object") merged.media = base.media;
